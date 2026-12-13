@@ -1,19 +1,28 @@
 # Website leaderboard fixtures
 
-The website owns these seven fictional snapshots. They exercise preview pages
+The website owns these fourteen fictional snapshots. They exercise preview pages
 and regression tests independently of kit updates. For the current publisher
 handoff, start with the [integration guide](../../docs/ranking-kit/ranking-website-integration.md).
 
 Run `npm run dev` and open a preview under `/preview/leaderboards/` using
 `1v4-quartet/` or `1v4-pug/`. The preview registry selects fixtures by
-filename. The `1v1-symmetric/` previews load the ranking index instead. They
-render a 1v1 snapshot only as fictional sample standings: while a symmetric
-1v1 season is in progress and no player is eligible yet, the pages show the
-rows, profiles and matches of `ranking-snapshot-dbd-1v1-symmetric-<scope value ID>.json`,
-marked as a sample (`src/lib/ranking/samples.ts`). A sample must match the
-publication's killer scope, boards, result metrics and seats, and needs rows.
+filename. The `1v1-symmetric/` previews load the live ranking index instead.
+They render a 1v1 snapshot only as fictional sample standings, marked as a
+sample, in two cases:
 
-The four 1v1 snapshots use envelope 1.1. The three 1v4 snapshots use envelope
+- For a killer the live index does not publish, the site serves the snapshot
+  as a whole publication in a fictional index (`src/lib/ranking/sample-index.ts`).
+  Every 1v1 snapshot needs a distinct killer, and all share one deployment.
+- While a live symmetric 1v1 season is in progress and no player is eligible
+  yet, the pages show the rows, profiles and matches of
+  `ranking-snapshot-dbd-1v1-symmetric-<scope value ID>.json`
+  (`src/lib/ranking/samples.ts`). A sample must match the publication's killer
+  scope, boards, result metrics and seats, and needs rows.
+
+Name a new killer's snapshot by the scope value ID the publisher uses, the
+killer's name without "The" (`mastermind` for The Mastermind).
+
+The eleven 1v1 snapshots use envelope 1.1. The three 1v4 snapshots use envelope
 2.0 and the [DBD ranking extension](../../docs/ranking-kit/ranking-extension-dbd-1.0.md).
 The [legacy 1v4 notes](../../docs/legacy/ranking/) explain the two unavailable
 PUG schema paths. The loader reads fixture data directly.
@@ -24,9 +33,12 @@ PUG schema paths. The loader reads fixture data directly.
 is a fictional fixture for reviewing a rendered leaderboard, player details,
 and match evidence. It contains one Trapper board, six players, and twelve duels.
 Load the JSON directly; the website needs no private catalogs or generator data.
-It is also the Trapper sample for the live 1v1 pages. The Wraith and Doctor
-snapshots serve as samples for their killers. The Nightmare snapshot has no
-rows, so it never replaces an empty board.
+It is also the Trapper sample for the live 1v1 pages. The other ten 1v1
+snapshots, one per killer in the 1v1 pool (Blight, Cannibal, Clown,
+Demogorgon, Doctor, Hillbilly, Mastermind, Nightmare, Pig and Wraith), serve
+as samples for their killers. Their players, matches and scores are made up;
+each has four to eight players, at least three duels per player, a repeat
+encounter, and one duel with an unknown time.
 
 See the [1v1 evidence guide](../../docs/ranking-kit/ranking-evidence-dbd-1v1-symmetric.md).
 Scores are hand-authored, not model output. The entry

@@ -3,7 +3,9 @@
 // the index-wide pages at RANKINGS_PATH, but they show only the publications
 // whose current season follows the mode's evidence contract (a snapshot's
 // LeaderboardFormat). The killer a publication's scope names stands in for
-// the index label, and the mode supplies the page copy.
+// the index label, and the mode supplies the page copy. A mode's pages read the
+// live ranking index (MODE_RANKING_INDEX in ./publications.ts), and a mode with
+// a fallback index fills in the killers the live index does not publish.
 //
 // Imported by the browser (./browser.ts), so it must stay free of build-time
 // imports such as the fixture registry in ./publications.ts.
@@ -27,6 +29,12 @@ export interface RankingMode {
   leaderboardTitle(killer: string): string;
   /** The board introduction of a leaderboard, from the killer its scope names. */
   boardIntroduction(killer: string): string;
+  /**
+   * The website's fictional index of the mode (./sample-index.ts). The mode's
+   * pages show its publication for every killer the ranking index does not
+   * publish, as a sample.
+   */
+  fallbackIndex?: string;
 }
 
 const SYMMETRIC_PATH = '/preview/leaderboards/1v1-symmetric/';
@@ -42,6 +50,7 @@ export const SYMMETRIC_MODE: RankingMode = {
   competition: 'DbD Arena 1v1 Symmetric',
   leaderboardTitle: (killer) => `${killer} 1v1 Leaderboard`,
   boardIntroduction: (killer) => `This season’s top players in 1v1 matches with ${killer}.`,
+  fallbackIndex: '/ranking-samples/1v1-symmetric/index.json',
 };
 
 export const RANKING_MODES: Partial<Record<LeaderboardFormat, RankingMode>> = {

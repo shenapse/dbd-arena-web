@@ -153,9 +153,17 @@ export const pugLeaderboards: PublicationGroup = {
 export const RANKINGS_PATH = '/preview/leaderboards/';
 export const RANKING_LEADERBOARD_PATH = `${RANKINGS_PATH}leaderboard/`;
 const SAMPLE_RANKING_INDEX = '/ranking-kit/examples/ranking/index.json';
-/** Index the browser reads: PUBLIC_RANKING_INDEX_URL, or the kit's fictional sample. */
+/** Index the index-wide pages read: PUBLIC_RANKING_INDEX_URL, or the kit's fictional sample. */
 export const RANKING_INDEX: string = import.meta.env.PUBLIC_RANKING_INDEX_URL || SAMPLE_RANKING_INDEX;
 export const RANKING_INDEX_IS_SAMPLE = RANKING_INDEX === SAMPLE_RANKING_INDEX;
+/**
+ * The publisher's production index in R2. Its CORS policy admits only the
+ * production website, so the dev server reads it through the /ranking/ proxy
+ * in astro.config.mjs.
+ */
+const LIVE_RANKING_INDEX = import.meta.env.DEV ? '/ranking/index.json' : 'https://dbd-data.shena.dev/ranking/index.json';
+/** Index the game-mode pages (./modes.ts) read: PUBLIC_RANKING_INDEX_URL, or the live index. */
+export const MODE_RANKING_INDEX: string = import.meta.env.PUBLIC_RANKING_INDEX_URL || LIVE_RANKING_INDEX;
 
 /** Frontmatter shared by the unlisted preview pages (UX structure §5). */
 export const UNLISTED_PREVIEW = {

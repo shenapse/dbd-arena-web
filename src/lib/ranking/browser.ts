@@ -15,22 +15,32 @@
 // whose current season follows that mode's evidence contract, name each by the
 // killer its scope names and use the mode's page copy. Telling the mode needs
 // each publication's current snapshot, so a mode's leaderboard page loads
-// those too, not just the chosen one. A symmetric 1v1 season in progress
-// that no player qualifies for yet shows fictional sample standings instead,
-// marked as such (samples.ts).
+// those too, not just the chosen one. A mode's pages read the live ranking
+// index; a mode with a fallback index (symmetric 1v1) also reads the website's
+// fictional one and adds its publication for every killer the live index does
+// not publish, as a sample. A symmetric 1v1 season in progress that no player
+// qualifies for yet shows fictional sample standings instead. Both kinds of
+// sample are marked as such (samples.ts, sample-index.ts).
 import { normalize } from '../balancing/normalize';
 import type { BannerSource } from '../killers/banners';
 import { renderCardHtml, type CardImage } from './cards-html';
 import { discover, loadSeason, seasons, type Choice, type SeasonChoice, type SeasonView } from './discovery';
 import { renderLeaderboardHtml } from './leaderboard-html';
 import { modeFor } from './modes';
-import { withSample, type ShownView } from './samples';
+import { withSample, type SampleReason, type ShownView } from './samples';
 import { formatDate, loadLeaderboard, type LeaderboardFormat, type LeaderboardView } from './snapshot';
 import { initStandings } from './standings-dom';
 
-/** "Autumn 2026 · In progress", "Summer 2026 · Ended Oct 1, 2026". */
+/**
+ * "Autumn 2026 · In progress", "Summer 2026 · Ended Oct 1, 2026". A season
+ * with a planned end, as envelope 1.x requires, is in progress until then:
+ * "Autumn 2026 · In progress · Ends Jan 1, 2027".
+ */
 function seasonText({ label, ends_at }: SeasonView['data']['season']) {
-  return `${label} · ${ends_at === null ? 'In progress' : 'Ended ' + formatDate(ends_at)}`;
+  if (ends_at === null) return `${label} · In progress`;
+  return Date.parse(ends_at) > Date.now()
+    ? `${label} · In progress · Ends ${formatDate(ends_at)}`
+    : `${label} · Ended ${formatDate(ends_at)}`;
 }
 
 /** Art keyed by normalize() of killer names, for the killer a publication's scope names. */
@@ -42,6 +52,37 @@ function artFor<T>(art: Record<string, T>, view: LeaderboardView | undefined): T
 /** The killer a publication's scope names, e.g. "The Wraith". */
 function killerOf(view: LeaderboardView) {
   return view.snapshot.publication.scope.map(({ value }) => value.label).join(' · ');
+}
+
+/**
+ * The killer a publication covers, as a key: a sample publication stands in
+ * for a live one with the same. Scope IDs are opaque and differ between
+ * deployments, so the name decides, as for the killer art.
+ */
+function killerKey(view: LeaderboardView) {
+  return normalize(killerOf(view));
+}
+
+/** The page's fallback index (modes.ts), if it has one. */
+function fallbackIndex(root: HTMLElement) {
+  return root.dataset.fallback ? new URL(root.dataset.fallback, location.href) : undefined;
+}
+
+/**
+ * The publications of the ranking index and, with a fallback index, those of
+ * the website's sample index too. Without a fallback a failure to read the
+ * ranking index is the page's; with one, the page goes on with the samples.
+ */
+async function discoverAll(url: URL, fallback: URL | undefined, signal: AbortSignal) {
+  if (!fallback) return { live: await discover(url, signal), samples: [] };
+  const [live, samples] = await Promise.all([
+    discover(url, signal).catch((error) => {
+      if (!signal.aborted) console.warn('Ranking index unavailable; showing samples', error);
+      return [];
+    }),
+    discover(fallback, signal),
+  ]);
+  return { live, samples };
 }
 
 /** A publication's current season. */
@@ -64,6 +105,7 @@ function leaderboardHref(base: string, publicationId: string) {
  */
 export function startLeaderboardCards(root: HTMLElement) {
   const url = new URL(root.dataset.index!, location.href);
+  const fallback = fallbackIndex(root);
   const base = root.dataset.leaderboard!;
   const mode = modeFor(root.dataset.mode);
   const empty = `No ${mode?.noun ?? 'rankings'} have been published yet.`;
@@ -73,7 +115,7 @@ export function startLeaderboardCards(root: HTMLElement) {
   const retry = root.querySelector<HTMLButtonElement>('#retry')!;
   let pending: AbortController | undefined;
 
-  function card(choice: Choice, id: string, view: LeaderboardView | { status: string }, sample = false) {
+  function card(choice: Choice, id: string, view: LeaderboardView | { status: string }, sample: SampleReason | false = false) {
     const loaded = 'snapshot' in view;
     const portrait = loaded ? artFor(portraits, view) : undefined;
     const label = mode && loaded ? killerOf(view) : choice.label;
@@ -81,27 +123,55 @@ export function startLeaderboardCards(root: HTMLElement) {
     template.innerHTML = renderCardHtml({
       id, label, href: leaderboardHref(base, choice.publication_id), portrait, view, sample,
     });
-    return template.content.firstElementChild!;
+    const element = template.content.firstElementChild as HTMLElement;
+    element.dataset.label = label;
+    return element;
   }
 
-  /** Replaces the slot with the publication's card, or drops it; true when a card is shown. */
+  /**
+   * Replaces the slot with the publication's card, or drops it. Returns
+   * whether a card is shown and, once loaded, the killer it covers.
+   */
   async function fill(choice: Choice, id: string, slot: ChildNode, signal: AbortSignal) {
     try {
       const view = await currentView(choice, signal);
-      if (signal.aborted) return false;
+      if (signal.aborted) return { shown: false };
       if (mode && view.format !== mode.format) {
+        slot.remove();
+        return { shown: false };
+      }
+      const shown = await withSample(view);
+      if (signal.aborted) return { shown: false };
+      slot.replaceWith(card(choice, id, shown.view, shown.sample));
+      return { shown: true, killer: killerKey(view) };
+    } catch (error) {
+      if (signal.aborted) return { shown: false };
+      console.warn('Ranking request failed', error);
+      slot.replaceWith(card(choice, id, { status: 'Could not load these standings.' }));
+      return { shown: true };
+    }
+  }
+
+  /**
+   * Replaces the slot with a sample publication's card, once the ranking
+   * index's publications show that none covers its killer; else drops it.
+   */
+  async function fillSample(choice: Choice, id: string, slot: ChildNode, signal: AbortSignal,
+    published: Promise<{ killer?: string }[]>) {
+    try {
+      const view = await currentView(choice, signal);
+      const covered = new Set((await published).map(({ killer }) => killer));
+      if (signal.aborted || covered.has(killerKey(view)) || view.format !== mode?.format) {
         slot.remove();
         return false;
       }
-      const shown = await withSample(view);
-      if (signal.aborted) return false;
-      slot.replaceWith(card(choice, id, shown.view, shown.sample));
+      slot.replaceWith(card(choice, id, view, 'unpublished'));
+      return true;
     } catch (error) {
-      if (signal.aborted) return false;
-      console.warn('Ranking request failed', error);
-      slot.replaceWith(card(choice, id, { status: 'Could not load these standings.' }));
+      if (!signal.aborted) console.warn('Sample standings unavailable', error);
+      slot.remove();
+      return false;
     }
-    return true;
   }
 
   async function update() {
@@ -112,16 +182,26 @@ export function startLeaderboardCards(root: HTMLElement) {
     status.textContent = 'Loading rankings…';
     cards.replaceChildren();
     try {
-      const choices = await discover(url, signal);
+      const { live, samples } = await discoverAll(url, fallback, signal);
       if (signal.aborted) return;
+      const choices = [...live, ...samples];
       // A mode's page cannot tell which publications belong to it yet, so
       // it holds their places with empty nodes instead of placeholder cards.
       status.textContent = !choices.length ? empty : mode ? 'Loading rankings…' : '';
       const slots = choices.map((choice, i) =>
         mode ? document.createComment(choice.publication_id) : card(choice, 'publication-' + i, { status: 'Loading…' }));
       cards.replaceChildren(...slots);
-      const shown = await Promise.all(choices.map((choice, i) => fill(choice, 'publication-' + i, slots[i], signal)));
-      if (mode && !signal.aborted) status.textContent = shown.some(Boolean) ? '' : empty;
+      const published = Promise.all(live.map((choice, i) => fill(choice, 'publication-' + i, slots[i], signal)));
+      const sampled = Promise.all(samples.map((choice, i) =>
+        fillSample(choice, 'publication-' + (live.length + i), slots[live.length + i], signal, published)));
+      const shown = [...(await published).map((result) => result.shown), ...await sampled];
+      if (signal.aborted) return;
+      // Live and sample cards together read as one list of killers.
+      if (samples.length) {
+        const byLabel = (a: HTMLElement, b: HTMLElement) => a.dataset.label!.localeCompare(b.dataset.label!, 'en');
+        cards.replaceChildren(...[...(cards.children as HTMLCollectionOf<HTMLElement>)].sort(byLabel));
+      }
+      if (mode) status.textContent = shown.some(Boolean) ? '' : empty;
     } catch (error) {
       if (signal.aborted) return;
       console.warn('Ranking request failed', error);
@@ -136,6 +216,7 @@ export function startLeaderboardCards(root: HTMLElement) {
 
 export function startRankings(root: HTMLElement) {
   const url = new URL(root.dataset.index!, location.href);
+  const fallback = fallbackIndex(root);
   const umbrella = root.dataset.umbrella!;
   const mode = modeFor(root.dataset.mode);
   const empty = `No ${mode?.noun ?? 'rankings'} have been published yet.`;
@@ -151,12 +232,14 @@ export function startRankings(root: HTMLElement) {
   const bannerImage = banner.querySelector('img')!;
   const sampleNotice = root.querySelector<HTMLElement>('#sample-notice')!;
   let choices: Choice[] = [];
+  /** The publications among the choices that come from the fallback index, by ID. */
+  let samples = new Set<string>();
   let current: string | undefined;
   let entries: SeasonChoice[] = [];
   let previous: SeasonView | undefined;
   let pending: AbortController | undefined;
   /** On a mode's page, what each publication's current season showed, by publication ID. */
-  const known = new Map<string, { href: string; format: LeaderboardFormat; killer: string }>();
+  const known = new Map<string, { href: string; format: LeaderboardFormat; killer: string; key: string }>();
 
   /**
    * The mode and killer of a publication's current season. A snapshot already
@@ -170,7 +253,7 @@ export function startRankings(root: HTMLElement) {
       const seen = known.get(id);
       if (seen?.href === entry.url.href) return seen;
       const view = loadLeaderboard((await loadSeason(choice, entry, signal)).data);
-      const result = { href: entry.url.href, format: view.format, killer: killerOf(view) };
+      const result = { href: entry.url.href, format: view.format, killer: killerOf(view), key: killerKey(view) };
       known.set(id, result);
       return result;
     } catch (error) {
@@ -181,22 +264,31 @@ export function startRankings(root: HTMLElement) {
   }
 
   /**
-   * The publications the page shows, in index order: all of them, or on a
-   * mode's page those of the mode, labelled by their killer. Failures only
-   * matter when they may hide the publication asked for, or every one.
+   * The publications the page shows: all of the index's, in index order, or on
+   * a mode's page those of the mode, labelled by their killer. With a fallback
+   * index, its publications fill in for the killers the index does not cover,
+   * and all of them are ordered by killer. Failures only matter when they may
+   * hide the publication asked for, or every one.
    */
-  async function shown(all: Choice[], wanted: string | null, signal: AbortSignal): Promise<Choice[]> {
-    if (!mode) return all;
-    const results = await Promise.allSettled(all.map((choice) => classify(choice, signal)));
-    const matching = all.flatMap((choice, i) => {
+  async function shown(all: { live: Choice[]; samples: Choice[] }, wanted: string | null, signal: AbortSignal) {
+    if (!mode) return { choices: all.live, samples: new Set<string>() };
+    const classifyAll = (list: Choice[]) => Promise.allSettled(list.map((choice) => classify(choice, signal)));
+    const [liveResults, sampleResults] = await Promise.all([classifyAll(all.live), classifyAll(all.samples)]);
+    const matching = (list: Choice[], results: typeof liveResults) => list.flatMap((choice, i) => {
       const result = results[i];
       return result.status === 'fulfilled' && result.value.format === mode.format
-        ? [{ ...choice, label: result.value.killer }] : [];
+        ? [{ choice: { ...choice, label: result.value.killer }, key: result.value.key }] : [];
     });
-    const failed = results.findIndex((result, i) => result.status === 'rejected' &&
-      (wanted === null ? !matching.length : all[i].publication_id === wanted));
+    const live = matching(all.live, liveResults);
+    const covered = new Set(live.map(({ key }) => key));
+    const filled = matching(all.samples, sampleResults).filter(({ key }) => !covered.has(key));
+    const choices = [...live, ...filled].map(({ choice }) => choice);
+    if (filled.length) choices.sort((a, b) => a.label.localeCompare(b.label, 'en'));
+    const results = [...liveResults, ...sampleResults];
+    const failed = [...all.live, ...all.samples].findIndex((choice, i) => results[i].status === 'rejected' &&
+      (wanted === null ? !choices.length : choice.publication_id === wanted));
     if (failed >= 0) throw (results[failed] as PromiseRejectedResult).reason;
-    return matching;
+    return { choices, samples: new Set(filled.map(({ choice }) => choice.publication_id)) };
   }
 
   function select(input: HTMLSelectElement, options: [string, string][], id: string | null) {
@@ -272,9 +364,12 @@ export function startRankings(root: HTMLElement) {
     else history.replaceState(history.state, '', page);
   }
 
-  function show(content?: HTMLElement, view?: LeaderboardView, sample = false) {
+  function show(content?: HTMLElement, view?: LeaderboardView, sample: SampleReason | false = false) {
     standings.replaceChildren(...(content ? [content] : []));
     sampleNotice.hidden = !sample;
+    for (const notice of sampleNotice.querySelectorAll<HTMLElement>('[data-reason]')) {
+      notice.hidden = notice.dataset.reason !== sample;
+    }
     showBanner(view);
     initStandings(standings);
   }
@@ -318,12 +413,12 @@ export function startRankings(root: HTMLElement) {
     }
     try {
       if (from === 'index') {
-        const next = await shown(await discover(url, signal), pubId, signal);
+        const next = await shown(await discoverAll(url, fallback, signal), pubId, signal);
         if (signal.aborted) return;
-        choices = next;
+        ({ choices, samples } = next);
       }
-      // Without a choice in the URL, the first publication is shown.
-      showPublications(pubId ?? choices[0]?.publication_id);
+      // Without a choice in the URL, the first published one is shown, else the first sample.
+      showPublications(pubId ?? (choices.find((p) => !samples.has(p.publication_id)) ?? choices[0])?.publication_id);
       const choice = choices.find(p => p.publication_id === current);
       if (!choice) {
         clear();
@@ -348,7 +443,10 @@ export function startRankings(root: HTMLElement) {
       const view = await loadSeason(choice, entry, signal, previous);
       if (signal.aborted) return;
       if (view !== previous) {
-        const shown = await withSample(loadLeaderboard(view.data));
+        const leaderboard = loadLeaderboard(view.data);
+        const shown: ShownView = samples.has(choice.publication_id)
+          ? { view: leaderboard, sample: 'unpublished' }
+          : await withSample(leaderboard);
         if (signal.aborted) return;
         render(view, shown);
       }

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 
 const umbrella = '/preview/leaderboards/';
@@ -181,141 +181,185 @@ test('an empty index shows an empty umbrella page', async ({ page }) => {
   await expect(page.locator('#cards .lb-card')).toHaveCount(0);
 });
 
-// The symmetric 1v1 pages read the same index but keep only the publications
-// whose current season follows the symmetric 1v1 evidence contract. The 1v4
-// quartet fixture, served as a second publication, is one they must leave out.
+// The symmetric 1v1 pages read the publisher's live index in R2, mocked here
+// with the kit's files (its Wraith publication is a symmetric 1v1 one), and
+// keep only the publications whose current season follows the symmetric 1v1
+// evidence contract. The 1v4 quartet fixture, served as a second publication,
+// is one they must leave out. Every killer the live index does not publish is
+// filled in from the website's fictional index (src/lib/ranking/sample-index.ts).
 const symmetricUmbrella = '/preview/leaderboards/1v1-symmetric/';
 const symmetricPreview = '/preview/leaderboards/1v1-symmetric/leaderboard/';
+const live = 'https://dbd-data.shena.dev/ranking/';
+const kit = 'docs/ranking-kit/examples/ranking/';
+const killers = [
+  'The Blight', 'The Cannibal', 'The Clown', 'The Demogorgon', 'The Doctor', 'The Hillbilly',
+  'The Mastermind', 'The Nightmare', 'The Pig', 'The Trapper', 'The Wraith',
+];
 
-async function addQuartetPublication(page: Page) {
-  const quartet = JSON.parse(readFileSync('fixtures/ranking/ranking-snapshot-dbd-1v4-quartet.json', 'utf8'));
-  quartet.deployment_id = 'website-preview';
-  await page.route(indexPath, async route => {
-    const index = await (await route.fetch()).json();
-    index.publications.unshift({ publication_id: quartet.publication.publication_id, label: 'Nurse quartet',
-      manifest_path: 'publications/nurse/manifest.json' });
-    await route.fulfill({ json: index });
-  });
-  await page.route('**/publications/nurse/manifest.json', route => route.fulfill({ json: {
-    manifest_version: '2.0', deployment_id: quartet.deployment_id,
-    publication_id: quartet.publication.publication_id, season: quartet.season,
-    snapshot_schema_version: quartet.schema_version, generated_at: quartet.generated_at,
-    snapshot_path: 'snapshot.json', past_seasons: [],
-  } }));
-  await page.route('**/publications/nurse/snapshot.json', route => route.fulfill({ json: quartet }));
-  return quartet.publication.publication_id as string;
+type LiveFiles = Record<string, unknown>;
+
+/** The kit's ranking files, by path under its index. */
+function kitFiles(): LiveFiles {
+  const files: LiveFiles = {};
+  for (const path of readdirSync(kit, { recursive: true, encoding: 'utf8' })) {
+    if (path.endsWith('.json')) files[path.replaceAll('\\', '/')] = JSON.parse(readFileSync(kit + path, 'utf8'));
+  }
+  return files;
 }
 
-test('the 1v1 umbrella page shows a card per killer leading to its 1v1 leaderboard and back', async ({ page }) => {
-  await page.goto(symmetricUmbrella);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('1v1 Symmetric Leaderboards');
-  const card = page.locator('#cards .lb-card');
-  await expect(card).toHaveCount(1);
-  await expect(card.getByRole('heading', { level: 2 })).toHaveText('The Wraith');
-  await expect(card.locator('.lb-card__portrait img')).toBeVisible();
-  await expect(card.locator('.lb-card__display-name')).toHaveText(['Echo', 'Echo', '月']);
-  await expect(page.locator('#status')).toBeEmpty();
-  await card.click();
-  await expect(page).toHaveURL(/\/preview\/leaderboards\/1v1-symmetric\/leaderboard\/\?publication=pub-42&season=s-3$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Wraith 1v1 Leaderboard');
-  await expect(page).toHaveTitle(/^The Wraith 1v1 Leaderboard \|/);
-  await expect(page.locator('#publications a')).toHaveText(['All', 'The Wraith']);
-  await expect(page.locator('#publications [aria-current="page"]')).toHaveText('The Wraith');
-  const board = page.locator('#standings');
-  await expect(board.locator('.ranking__meta').first()).toContainText('DbD Arena 1v1 Symmetric');
-  await expect(board).toContainText('This season’s top players in 1v1 matches with The Wraith.');
-  await expect(board.locator('.standing__display-name:visible')).toHaveText(['Echo', 'Echo', '月']);
-  await page.locator('#publications').getByRole('link', { name: 'All' }).click();
-  await expect(page).toHaveURL(new RegExp(symmetricUmbrella + '$'));
-  await page.goto(symmetricPreview);
-  await expect(page.locator('#standings')).toContainText('Autumn 2026');
-  await page.getByRole('link', { name: '← All symmetric 1v1 leaderboards' }).click();
-  await expect(page).toHaveURL(new RegExp(symmetricUmbrella + '$'));
-});
-
-test('the 1v1 pages leave out publications of other game modes', async ({ page }) => {
-  const quartet = await addQuartetPublication(page);
-  await page.goto(umbrella);
-  // Both publications load: the quartet one is left out below for its mode, not for an error.
-  await expect(page.locator('#cards .lb-card__season')).toHaveCount(2);
-  await page.goto(symmetricUmbrella);
-  await expect(page.locator('#status')).toBeEmpty();
-  await expect(page.locator('#cards .lb-card .lb-card__title')).toHaveText(['The Wraith']);
-  await page.goto(symmetricPreview);
-  await expect(page).toHaveURL(/publication=pub-42/);
-  await expect(page.locator('#publications a')).toHaveText(['All', 'The Wraith']);
-  await page.goto(symmetricPreview + '?publication=' + quartet);
-  await expect(page.locator('#status')).toContainText('Publication unavailable');
-  await expect(page.locator('#standings')).toBeEmpty();
-});
-
-test('the 1v1 pages say when no 1v1 rankings are published', async ({ page }) => {
-  await page.route(indexPath, route => route.fulfill({ json: {
-    index_version: '2.0', deployment_id: 'example', publications: [],
-  } }));
-  await page.goto(symmetricUmbrella);
-  await expect(page.locator('#status')).toHaveText('No 1v1 symmetric rankings have been published yet.');
-  await page.goto(symmetricPreview);
-  await expect(page.locator('#status')).toHaveText('No 1v1 symmetric rankings have been published yet.');
-});
-
-test('a 1v1 leaderboard that fails to load can be retried', async ({ page }) => {
-  await page.route(manifestPath, route => route.fulfill({ status: 503 }), { times: 1 });
-  await page.goto(symmetricPreview + '?publication=pub-42');
-  await expect(page.locator('#status')).toContainText('Could not load these rankings');
-  await page.getByRole('button', { name: 'Retry' }).click();
-  await expect(page.locator('#standings')).toContainText('Autumn 2026');
-});
-
-// A symmetric 1v1 publication can go live before anyone qualifies. The Trapper
-// season served here is the publisher's own snapshot of that state
-// (tests/fixtures/ranking-snapshot-live-trapper-empty.json), moved into the
-// kit's deployment. While its season is in progress, the pages show the
-// website's fictional Trapper sample instead and say so.
-async function addEmptyTrapperPublication(page: Page) {
-  const trapper = JSON.parse(readFileSync('tests/fixtures/ranking-snapshot-live-trapper-empty.json', 'utf8'));
-  trapper.deployment_id = 'website-preview';
-  const id = trapper.publication.publication_id as string;
-  await page.route(indexPath, async route => {
-    const index = await (await route.fetch()).json();
-    index.publications.push({ publication_id: id, label: trapper.publication.label,
-      manifest_path: 'publications/trapper/manifest.json' });
-    await route.fulfill({ json: index });
+/** Serves the files as the live index's origin would: anything else is missing. */
+async function serveLive(page: Page, files: LiveFiles | null) {
+  const cors = { 'access-control-allow-origin': '*' };
+  await page.route(live + '**', route => {
+    const body = files?.[route.request().url().slice(live.length)];
+    return body === undefined
+      ? route.fulfill({ status: files ? 404 : 503, headers: cors })
+      : route.fulfill({ json: body, headers: cors });
   });
-  await page.route('**/publications/trapper/manifest.json', route => route.fulfill({ json: {
-    manifest_version: '2.0', deployment_id: trapper.deployment_id, publication_id: id,
-    season: trapper.season, snapshot_schema_version: trapper.schema_version,
-    generated_at: trapper.generated_at, snapshot_path: 'snapshots/current.json', past_seasons: [],
-  } }));
-  await page.route('**/publications/trapper/snapshots/current.json', route => route.fulfill({ json: trapper }));
+}
+
+/** Adds a publication of the snapshot to the live index, under publications/<dir>/. */
+function publish(files: LiveFiles, dir: string, snapshot: any) {
+  snapshot.deployment_id = (files['index.json'] as any).deployment_id;
+  const id = snapshot.publication.publication_id as string;
+  (files['index.json'] as any).publications.push({ publication_id: id, label: snapshot.publication.label,
+    manifest_path: `publications/${dir}/manifest.json` });
+  files[`publications/${dir}/manifest.json`] = {
+    manifest_version: '2.0', deployment_id: snapshot.deployment_id, publication_id: id,
+    season: snapshot.season, snapshot_schema_version: snapshot.schema_version,
+    generated_at: snapshot.generated_at, snapshot_path: 'snapshot.json', past_seasons: [],
+  };
+  files[`publications/${dir}/snapshot.json`] = snapshot;
   return id;
 }
 
-const trapperSample = ['夜凪', 'Morrow', 'Echo', 'Echo', 'Last Lantern at the Exit Gate', 'Mika'];
+test.describe('symmetric 1v1 pages', () => {
+  test.beforeEach(async ({ page }) => serveLive(page, kitFiles()));
 
-test('a 1v1 season without eligible players shows fictional sample standings, marked as such', async ({ page }) => {
-  const trapper = await addEmptyTrapperPublication(page);
-  await page.goto(symmetricUmbrella);
-  const cards = page.locator('#cards .lb-card');
-  await expect(cards.locator('.lb-card__title')).toHaveText(['The Wraith', 'The Trapper']);
-  await expect(cards.first().locator('.lb-card__sample')).toHaveCount(0);
-  const card = cards.last();
-  await expect(card.locator('.lb-card__season')).toHaveText('Season 0');
-  await expect(card.locator('.lb-card__sample')).toHaveText('Fictional sample: no player is eligible yet');
-  await expect(card.locator('.lb-card__display-name')).toHaveText(trapperSample.slice(0, 4));
-  await expect(card.locator('.lb-card__portrait img')).toBeVisible();
+  test('the umbrella page shows every killer, live or sample, leading to its 1v1 leaderboard and back', async ({ page }) => {
+    await page.goto(symmetricUmbrella);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('1v1 Symmetric Leaderboards');
+    const cards = page.locator('#cards .lb-card');
+    await expect(cards.locator('.lb-card__title')).toHaveText(killers);
+    await expect(page.locator('#status')).toBeEmpty();
+    const wraith = cards.last();
+    await expect(wraith.locator('.lb-card__sample')).toHaveCount(0);
+    await expect(wraith.locator('.lb-card__portrait img')).toBeVisible();
+    await expect(wraith.locator('.lb-card__display-name')).toHaveText(['Echo', 'Echo', '月']);
+    await expect(cards.locator('.lb-card__sample')).toHaveCount(killers.length - 1);
+    await expect(cards.first().locator('.lb-card__sample')).toHaveText('Fictional sample: not published yet');
 
-  await card.click();
-  await expect(page).toHaveURL(new RegExp(`publication=${trapper}`));
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Trapper 1v1 Leaderboard');
-  await expect(page.locator('#sample-notice')).toBeVisible();
-  await expect(page.locator('#sample-notice')).toContainText('Fictional sample standings');
-  const board = page.locator('#standings');
-  await expect(board.locator('.ranking__meta').first()).toContainText('Season 0 · In progress');
-  await expect(board.locator('.standing__display-name:visible')).toHaveText(trapperSample);
-  await expect(page.locator('#banner img')).toBeVisible();
+    await wraith.click();
+    await expect(page).toHaveURL(/\/preview\/leaderboards\/1v1-symmetric\/leaderboard\/\?publication=pub-42&season=s-3$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Wraith 1v1 Leaderboard');
+    await expect(page).toHaveTitle(/^The Wraith 1v1 Leaderboard \|/);
+    await expect(page.locator('#publications a')).toHaveText(['All', ...killers]);
+    await expect(page.locator('#publications [aria-current="page"]')).toHaveText('The Wraith');
+    await expect(page.locator('#sample-notice')).toBeHidden();
+    const board = page.locator('#standings');
+    await expect(board.locator('.ranking__meta').first()).toContainText('DbD Arena 1v1 Symmetric');
+    await expect(board).toContainText('This season’s top players in 1v1 matches with The Wraith.');
+    await expect(board.locator('.standing__display-name:visible')).toHaveText(['Echo', 'Echo', '月']);
+    await page.locator('#publications').getByRole('link', { name: 'All' }).click();
+    await expect(page).toHaveURL(new RegExp(symmetricUmbrella + '$'));
+    // Without a choice, the leaderboard page shows the first published killer.
+    await page.goto(symmetricPreview);
+    await expect(page).toHaveURL(/publication=pub-42/);
+    await expect(page.locator('#standings')).toContainText('Autumn 2026');
+    await page.getByRole('link', { name: '← All symmetric 1v1 leaderboards' }).click();
+    await expect(page).toHaveURL(new RegExp(symmetricUmbrella + '$'));
+  });
 
-  await page.locator('#publications').getByRole('link', { name: 'The Wraith' }).click();
-  await expect(board.locator('.standing__display-name:visible')).toHaveText(['Echo', 'Echo', '月']);
-  await expect(page.locator('#sample-notice')).toBeHidden();
+  test('a killer the live index does not publish shows a fictional sample leaderboard, marked as such', async ({ page }) => {
+    await page.goto(symmetricUmbrella);
+    await page.locator('#cards .lb-card').filter({ hasText: 'The Blight' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Blight 1v1 Leaderboard');
+    const notice = page.locator('#sample-notice');
+    await expect(notice).toBeVisible();
+    await expect(notice.getByText('This leaderboard is not published yet.')).toBeVisible();
+    await expect(notice.getByText('No player meets')).toBeHidden();
+    const board = page.locator('#standings');
+    await expect(board.locator('.ranking__meta').first()).toContainText('Autumn 2026 · In progress · Ends Jan 1, 2027');
+    await expect(board.locator('.standing__display-name:visible')).toHaveCount(7);
+    await expect(page.locator('#banner img')).toBeVisible();
+    await page.locator('#publications').getByRole('link', { name: 'The Wraith' }).click();
+    await expect(board.locator('.standing__display-name:visible')).toHaveText(['Echo', 'Echo', '月']);
+    await expect(notice).toBeHidden();
+  });
+
+  test('the 1v1 pages leave out publications of other game modes', async ({ page }) => {
+    const files = kitFiles();
+    const quartet = publish(files, 'nurse', JSON.parse(readFileSync('fixtures/ranking/ranking-snapshot-dbd-1v4-quartet.json', 'utf8')));
+    await serveLive(page, files);
+    await page.goto(symmetricUmbrella);
+    await expect(page.locator('#cards .lb-card .lb-card__title')).toHaveText(killers);
+    await expect(page.locator('#status')).toBeEmpty();
+    await page.goto(symmetricPreview);
+    await expect(page).toHaveURL(/publication=pub-42/);
+    await expect(page.locator('#publications a')).toHaveText(['All', ...killers]);
+    await page.goto(symmetricPreview + '?publication=' + quartet);
+    await expect(page.locator('#status')).toContainText('Publication unavailable');
+    await expect(page.locator('#standings')).toBeEmpty();
+  });
+
+  for (const [what, files] of [['publishes no 1v1 rankings', { 'index.json': {
+    index_version: '2.0', deployment_id: 'dbd', publications: [] } }], ['is unavailable', null]] as const) {
+    test(`every killer shows a fictional sample when the live index ${what}`, async ({ page }) => {
+      await serveLive(page, files);
+      await page.goto(symmetricUmbrella);
+      const cards = page.locator('#cards .lb-card');
+      await expect(cards.locator('.lb-card__title')).toHaveText(killers);
+      await expect(cards.locator('.lb-card__sample')).toHaveCount(killers.length);
+      await expect(page.locator('#status')).toBeEmpty();
+      await page.goto(symmetricPreview);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Blight 1v1 Leaderboard');
+      await expect(page.locator('#sample-notice')).toBeVisible();
+      await expect(page.locator('#publications a')).toHaveText(['All', ...killers]);
+    });
+  }
+
+  test('a 1v1 leaderboard that fails to load can be retried', async ({ page }) => {
+    await page.route(live + 'publications/wraith/manifest.json', route => route.fulfill({ status: 503 }), { times: 1 });
+    await page.goto(symmetricPreview + '?publication=pub-42');
+    await expect(page.locator('#status')).toContainText('Could not load these rankings');
+    await page.getByRole('button', { name: 'Retry' }).click();
+    await expect(page.locator('#standings')).toContainText('Autumn 2026');
+  });
+
+  // A symmetric 1v1 publication can go live before anyone qualifies. The
+  // Trapper season served here is the publisher's own snapshot of that state
+  // (tests/fixtures/ranking-snapshot-live-trapper-empty.json). While its season
+  // is in progress, the pages show the website's fictional Trapper sample
+  // instead and say so; the sample publication of The Trapper is not added.
+  const trapperSample = ['夜凪', 'Morrow', 'Echo', 'Echo', 'Last Lantern at the Exit Gate', 'Mika'];
+
+  test('a 1v1 season without eligible players shows fictional sample standings, marked as such', async ({ page }) => {
+    const files = kitFiles();
+    const trapper = publish(files, 'trapper', JSON.parse(readFileSync('tests/fixtures/ranking-snapshot-live-trapper-empty.json', 'utf8')));
+    await serveLive(page, files);
+    await page.goto(symmetricUmbrella);
+    const cards = page.locator('#cards .lb-card');
+    await expect(cards.locator('.lb-card__title')).toHaveText(killers);
+    const card = cards.filter({ hasText: 'The Trapper' });
+    await expect(card.locator('.lb-card__season')).toHaveText('Season 0');
+    await expect(card.locator('.lb-card__sample')).toHaveText('Fictional sample: no player is eligible yet');
+    await expect(card.locator('.lb-card__display-name')).toHaveText(trapperSample.slice(0, 4));
+    await expect(card.locator('.lb-card__portrait img')).toBeVisible();
+
+    await card.click();
+    await expect(page).toHaveURL(new RegExp(`publication=${trapper}`));
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Trapper 1v1 Leaderboard');
+    const notice = page.locator('#sample-notice');
+    await expect(notice).toBeVisible();
+    await expect(notice.getByText('No player meets this season’s eligibility requirements yet.')).toBeVisible();
+    await expect(notice.getByText('This leaderboard is not published yet.')).toBeHidden();
+    const board = page.locator('#standings');
+    await expect(board.locator('.ranking__meta').first()).toContainText('Season 0 · In progress');
+    await expect(board.locator('.standing__display-name:visible')).toHaveText(trapperSample);
+    await expect(page.locator('#banner img')).toBeVisible();
+
+    await page.locator('#publications').getByRole('link', { name: 'The Wraith' }).click();
+    await expect(board.locator('.standing__display-name:visible')).toHaveText(['Echo', 'Echo', '月']);
+    await expect(notice).toBeHidden();
+  });
 });

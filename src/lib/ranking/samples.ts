@@ -11,6 +11,10 @@
 // scope selection has the same category and value IDs, and only if it has
 // rows. Only its evidence (rows, profiles and matches) is used: the season,
 // boards, score definitions and eligibility stay the publication's own.
+//
+// The same fixtures also stand in for killers the ranking index does not
+// publish at all, as whole publications (./sample-index.ts); ShownView says
+// which of the two a sample is.
 import { loadLeaderboard, type LeaderboardView, type RankingSnapshot } from './snapshot';
 
 const PREFIX = 'ranking-snapshot-dbd-1v1-symmetric-';
@@ -22,10 +26,16 @@ const samples = new Map(
   Object.entries(fixtures).map(([path, load]) => [path.slice(path.lastIndexOf(PREFIX) + PREFIX.length, -'.json'.length), load]),
 );
 
+/**
+ * Why a leaderboard shows fictional sample data: its season has no eligible
+ * player yet, or the ranking index does not publish its killer at all.
+ */
+export type SampleReason = 'no-eligible-player' | 'unpublished';
+
 export interface ShownView {
   view: LeaderboardView;
-  /** The rows, profiles and matches are fictional sample data. */
-  sample: boolean;
+  /** Set when the rows, profiles and matches are fictional sample data. */
+  sample: SampleReason | false;
 }
 
 const scopeKey = ({ publication }: RankingSnapshot) =>
@@ -43,7 +53,7 @@ export function wantsSample({ snapshot, format, boards }: LeaderboardView): bool
  * skipped, with a warning, and the real empty board is shown.
  */
 export async function withSample(view: LeaderboardView): Promise<ShownView> {
-  const shown = { view, sample: false };
+  const shown: ShownView = { view, sample: false };
   if (!wantsSample(view)) return shown;
   const real = view.snapshot;
   const key = scopeKey(real);
@@ -61,7 +71,7 @@ export async function withSample(view: LeaderboardView): Promise<ShownView> {
         profiles: sample.profiles,
         included_matches: sample.included_matches,
       }),
-      sample: true,
+      sample: 'no-eligible-player',
     };
   } catch (error) {
     console.warn('Sample standings unavailable', error);
