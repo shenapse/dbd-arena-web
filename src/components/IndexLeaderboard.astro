@@ -47,12 +47,7 @@ const index = mode ? MODE_RANKING_INDEX : RANKING_INDEX;
     <ul class="lb-switcher__list"></ul>
   </nav>
 
-  {mode ? (
-    <Aside title="Publisher data">
-      This preview loads the live ranking index. Killers it does not publish yet show fictional
-      sample standings, marked as such. Select a player to see the matches behind their standing.
-    </Aside>
-  ) : RANKING_INDEX_IS_SAMPLE ? (
+  {mode ? null : RANKING_INDEX_IS_SAMPLE ? (
     <Aside type="caution" title="Fictional sample data">
       This preview loads the sample ranking index from the publisher’s website kit.
       Players, matches, and scores are made up. Select a player to see the matches behind their standing.
