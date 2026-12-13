@@ -1,0 +1,27 @@
+{
+  "manifest_version": "2.0",
+  "deployment_id": "website-preview",
+  "publication_id": "pub-42",
+  "season": {
+    "season_id": "s-3",
+    "label": "Autumn 2026",
+    "starts_at": "2026-10-02T00:00:00Z",
+    "ends_at": null
+  },
+  "snapshot_schema_version": "3.0",
+  "generated_at": "2026-11-08T14:00:00Z",
+  "snapshot_path": "snapshots/s-3/20261108T140000Z.json",
+  "past_seasons": [
+    {
+      "season": {
+        "season_id": "s-8",
+        "label": "Summer 2026",
+        "starts_at": "2026-07-01T00:00:00Z",
+        "ends_at": "2026-10-01T00:00:00Z"
+      },
+      "snapshot_schema_version": "3.0",
+      "generated_at": "2026-10-01T00:30:00Z",
+      "snapshot_path": "snapshots/s-8/20261001T003000Z.json"
+    }
+  ]
+}

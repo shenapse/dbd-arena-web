@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DBD ranking - public extension 1.1",
+  "$ref": "ranking-snapshot-3.0.schema.json",
+  "required": ["extension_schema"],
+  "properties": {
+    "extension_schema": {
+      "properties": {
+        "schema_id": { "const": "dbd-ranking" },
+        "schema_version": { "const": "1.1" }
+      }
+    },
+    "boards": { "$ref": "dbd-ranking-1.0.schema.json#/properties/boards" }
+  }
+}

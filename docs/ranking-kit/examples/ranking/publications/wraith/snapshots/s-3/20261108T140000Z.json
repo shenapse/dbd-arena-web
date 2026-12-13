@@ -1,0 +1,302 @@
+{
+  "schema_version": "3.0",
+  "deployment_id": "website-preview",
+  "generated_at": "2026-11-08T14:00:00Z",
+  "publication": {
+    "publication_id": "pub-42",
+    "label": "The Wraith · 1v1",
+    "description": "Fictional leaderboard for duels with The Wraith.",
+    "competition": {
+      "id": "c-5",
+      "label": "Symmetric 1v1",
+      "description": "Both players take both roles with the same killer. The first to win two rounds wins the duel."
+    },
+    "scope": [
+      {
+        "category": {
+          "id": "k",
+          "label": "Killer",
+          "description": "Character used by both players."
+        },
+        "value": {
+          "id": "v-8",
+          "label": "The Wraith",
+          "description": "Both players use The Wraith when playing killer."
+        }
+      }
+    ]
+  },
+  "season": {
+    "season_id": "s-3",
+    "label": "Autumn 2026",
+    "starts_at": "2026-10-02T00:00:00Z",
+    "ends_at": null
+  },
+  "methodology_description": "These sample points illustrate performance among eligible players this season. Entry ratings only determine eligibility. Every duel has full weight, including repeat encounters.",
+  "extension_schema": {
+    "schema_id": "dbd-ranking",
+    "schema_version": "1.1",
+    "schema_path": "../../../../../../schemas/dbd-ranking-1.1.schema.json",
+    "documentation_path": "../../../../../../ranking-extension-dbd-1.0.md",
+    "description": "DBD ranking eligibility requirements and included eligible-match counts."
+  },
+  "boards": [
+    {
+      "board_id": "b-7",
+      "label": "Duel standings",
+      "description": "Individual players who qualified with The Wraith.",
+      "score_definition": {
+        "label": "Points",
+        "description": "Illustrative points for this board and snapshot only. Higher scores rank first."
+      },
+      "eligibility": {
+        "rating": {
+          "id": "entry-7",
+          "label": "Wraith rating",
+          "description": "Entry points for Wraith duels. Higher is stronger."
+        },
+        "minimum_rating_value": 100,
+        "minimum_eligible_match_count": 2,
+        "description": "At each refresh, players need at least 100 Wraith entry points and two duels this season against eligible players."
+      },
+      "rows": [
+        {
+          "rank": 1,
+          "profile_id": "p-9",
+          "display_score": 1450,
+          "result_counts": {
+            "w": 2,
+            "l": 1
+          },
+          "opponent_count": 2,
+          "included_match_ids": [
+            "m-7",
+            "m-2",
+            "m-6"
+          ],
+          "eligible_match_count": 3
+        },
+        {
+          "rank": 1,
+          "profile_id": "p-2",
+          "display_score": 1450,
+          "result_counts": {
+            "w": 2,
+            "l": 1
+          },
+          "opponent_count": 2,
+          "included_match_ids": [
+            "m-7",
+            "m-2",
+            "m-4"
+          ],
+          "eligible_match_count": 3
+        },
+        {
+          "rank": 3,
+          "profile_id": "p-5",
+          "display_score": 1100,
+          "result_counts": {
+            "w": 0,
+            "l": 2
+          },
+          "opponent_count": 2,
+          "included_match_ids": [
+            "m-4",
+            "m-6"
+          ],
+          "eligible_match_count": 2
+        }
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "profile_id": "p-5",
+      "kind": "participant",
+      "display_name": "月",
+      "group_members": null
+    },
+    {
+      "profile_id": "p-2",
+      "kind": "participant",
+      "display_name": "Echo",
+      "group_members": null
+    },
+    {
+      "profile_id": "p-9",
+      "kind": "participant",
+      "display_name": "Echo",
+      "group_members": null
+    }
+  ],
+  "result_metrics": [
+    {
+      "id": "w",
+      "label": "Wins",
+      "description": "Included duels won by this player."
+    },
+    {
+      "id": "l",
+      "label": "Losses",
+      "description": "Included duels lost by this player."
+    }
+  ],
+  "public_outcomes": [
+    {
+      "id": "complete",
+      "label": "Decided",
+      "description": "The player on the side named by winner_side_id won the duel."
+    }
+  ],
+  "side_definitions": [
+    {
+      "id": "a",
+      "label": "Seat A",
+      "description": "First neutral seat in this duel."
+    },
+    {
+      "id": "b",
+      "label": "Seat B",
+      "description": "Second neutral seat in this duel."
+    }
+  ],
+  "role_definitions": [],
+  "public_facts_schema": {
+    "schema_id": "dbd-1v1-symmetric",
+    "schema_version": "1.0",
+    "schema_path": "../../../../../../schemas/dbd-1v1-symmetric-1.0.schema.json",
+    "documentation_path": "../../../../../../ranking-evidence-dbd-1v1-symmetric.md",
+    "description": "Winning seat and rounds won by each seat in a best-of-three symmetric 1v1 duel. The killer character is supplied by the publication scope."
+  },
+  "included_matches": [
+    {
+      "match_id": "m-7",
+      "played_at": "2026-11-08T12:00:00Z",
+      "sides": [
+        {
+          "side_id": "a",
+          "participants": [
+            {
+              "profile_id": "p-9",
+              "role_ids": []
+            }
+          ]
+        },
+        {
+          "side_id": "b",
+          "participants": [
+            {
+              "profile_id": "p-2",
+              "role_ids": []
+            }
+          ]
+        }
+      ],
+      "outcome_id": "complete",
+      "public_facts": {
+        "winner_side_id": "a",
+        "rounds_won_by_side": {
+          "a": 2,
+          "b": 0
+        }
+      }
+    },
+    {
+      "match_id": "m-2",
+      "played_at": null,
+      "sides": [
+        {
+          "side_id": "a",
+          "participants": [
+            {
+              "profile_id": "p-9",
+              "role_ids": []
+            }
+          ]
+        },
+        {
+          "side_id": "b",
+          "participants": [
+            {
+              "profile_id": "p-2",
+              "role_ids": []
+            }
+          ]
+        }
+      ],
+      "outcome_id": "complete",
+      "public_facts": {
+        "winner_side_id": "b",
+        "rounds_won_by_side": {
+          "a": 1,
+          "b": 2
+        }
+      }
+    },
+    {
+      "match_id": "m-4",
+      "played_at": "2026-11-07T20:00:00Z",
+      "sides": [
+        {
+          "side_id": "a",
+          "participants": [
+            {
+              "profile_id": "p-5",
+              "role_ids": []
+            }
+          ]
+        },
+        {
+          "side_id": "b",
+          "participants": [
+            {
+              "profile_id": "p-2",
+              "role_ids": []
+            }
+          ]
+        }
+      ],
+      "outcome_id": "complete",
+      "public_facts": {
+        "winner_side_id": "b",
+        "rounds_won_by_side": {
+          "a": 0,
+          "b": 2
+        }
+      }
+    },
+    {
+      "match_id": "m-6",
+      "played_at": "2026-11-08T13:15:00Z",
+      "sides": [
+        {
+          "side_id": "a",
+          "participants": [
+            {
+              "profile_id": "p-9",
+              "role_ids": []
+            }
+          ]
+        },
+        {
+          "side_id": "b",
+          "participants": [
+            {
+              "profile_id": "p-5",
+              "role_ids": []
+            }
+          ]
+        }
+      ],
+      "outcome_id": "complete",
+      "public_facts": {
+        "winner_side_id": "a",
+        "rounds_won_by_side": {
+          "a": 2,
+          "b": 1
+        }
+      }
+    }
+  ]
+}

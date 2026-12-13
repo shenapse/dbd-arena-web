@@ -1,0 +1,106 @@
+{
+  "schema_version": "3.0",
+  "deployment_id": "website-preview",
+  "generated_at": "2026-10-01T00:30:00Z",
+  "publication": {
+    "publication_id": "pub-42",
+    "label": "The Wraith · 1v1",
+    "description": "Fictional leaderboard for duels with The Wraith.",
+    "competition": {
+      "id": "c-5",
+      "label": "Symmetric 1v1",
+      "description": "Both players take both roles with the same killer. The first to win two rounds wins the duel."
+    },
+    "scope": [
+      {
+        "category": {
+          "id": "k",
+          "label": "Killer",
+          "description": "Character used by both players."
+        },
+        "value": {
+          "id": "v-8",
+          "label": "The Wraith",
+          "description": "Both players use The Wraith when playing killer."
+        }
+      }
+    ]
+  },
+  "season": {
+    "season_id": "s-8",
+    "label": "Summer 2026",
+    "starts_at": "2026-07-01T00:00:00Z",
+    "ends_at": "2026-10-01T00:00:00Z"
+  },
+  "methodology_description": "These sample points illustrate performance among eligible players this season. Entry ratings only determine eligibility. Every duel has full weight, including repeat encounters.",
+  "extension_schema": {
+    "schema_id": "dbd-ranking",
+    "schema_version": "1.1",
+    "schema_path": "../../../../../../schemas/dbd-ranking-1.1.schema.json",
+    "documentation_path": "../../../../../../ranking-extension-dbd-1.0.md",
+    "description": "DBD ranking eligibility requirements and included eligible-match counts."
+  },
+  "boards": [
+    {
+      "board_id": "b-7",
+      "label": "Duel standings",
+      "description": "Individual players who qualified with The Wraith.",
+      "score_definition": {
+        "label": "Points",
+        "description": "Illustrative points for this board and snapshot only. Higher scores rank first."
+      },
+      "eligibility": {
+        "rating": {
+          "id": "entry-7",
+          "label": "Wraith rating",
+          "description": "Entry points for Wraith duels. Higher is stronger."
+        },
+        "minimum_rating_value": 100,
+        "minimum_eligible_match_count": 2,
+        "description": "At each refresh, players need at least 100 Wraith entry points and two duels this season against eligible players."
+      },
+      "rows": []
+    }
+  ],
+  "profiles": [],
+  "result_metrics": [
+    {
+      "id": "w",
+      "label": "Wins",
+      "description": "Included duels won by this player."
+    },
+    {
+      "id": "l",
+      "label": "Losses",
+      "description": "Included duels lost by this player."
+    }
+  ],
+  "public_outcomes": [
+    {
+      "id": "complete",
+      "label": "Decided",
+      "description": "The player on the side named by winner_side_id won the duel."
+    }
+  ],
+  "side_definitions": [
+    {
+      "id": "a",
+      "label": "Seat A",
+      "description": "First neutral seat in this duel."
+    },
+    {
+      "id": "b",
+      "label": "Seat B",
+      "description": "Second neutral seat in this duel."
+    }
+  ],
+  "role_definitions": [],
+  "public_facts_schema": {
+    "schema_id": "dbd-1v1-symmetric",
+    "schema_version": "1.0",
+    "schema_path": "../../../../../../schemas/dbd-1v1-symmetric-1.0.schema.json",
+    "documentation_path": "../../../../../../ranking-evidence-dbd-1v1-symmetric.md",
+    "description": "Winning seat and rounds won by each seat in a best-of-three symmetric 1v1 duel. The killer character is supplied by the publication scope."
+  },
+  "included_matches": []
+}

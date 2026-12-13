@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ranking Manifest - public format 1.0",
+  "description": "Names one publication's current snapshot and the last snapshot of each past season. Field meanings and cross-file rules are defined in ranking-system-data-schema.md Section 8.1. Uniqueness and order of past_seasons, and agreement with the referenced snapshots, require checks beyond this schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_version",
+    "deployment_id",
+    "publication_id",
+    "generated_at",
+    "snapshot_schema_version",
+    "snapshot_path",
+    "season",
+    "past_seasons"
+  ],
+  "properties": {
+    "manifest_version": {
+      "description": "Manifest format version. DS Section 8.1.",
+      "const": "1.0"
+    },
+    "deployment_id": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/$defs/PublicId"
+    },
+    "publication_id": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/$defs/PublicId"
+    },
+    "generated_at": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/$defs/Timestamp",
+      "description": "Equals the snapshot's generated_at."
+    },
+    "snapshot_schema_version": {
+      "description": "Equals the snapshot's schema_version, in major.minor form.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "snapshot_path": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/$defs/RelativeUrlPath",
+      "description": "Relative URL path to the current snapshot, resolved against the manifest URL."
+    },
+    "season": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/$defs/PublicSeason",
+      "description": "Season covered by the current snapshot."
+    },
+    "past_seasons": {
+      "description": "Earlier seasons of this publication, newest first. Unique by season.season_id; never contains the current season. May be empty.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/RankingPastSeason" }
+    }
+  },
+  "$defs": {
+    "RankingPastSeason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "season",
+        "generated_at",
+        "snapshot_schema_version",
+        "snapshot_path"
+      ],
+      "properties": {
+        "season": {
+          "$ref": "ranking-snapshot-2.0.schema.json#/$defs/PublicSeason"
+        },
+        "generated_at": {
+          "$ref": "ranking-snapshot-2.0.schema.json#/$defs/Timestamp",
+          "description": "Equals that snapshot's generated_at."
+        },
+        "snapshot_schema_version": {
+          "description": "Equals that snapshot's schema_version, in major.minor form.",
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "snapshot_path": {
+          "$ref": "ranking-snapshot-2.0.schema.json#/$defs/RelativeUrlPath",
+          "description": "Relative URL path to that snapshot, resolved against the manifest URL."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ranking Index - public format 1.0",
+  "description": "Deployment index that locates each publication's manifest. Field meanings and cross-file rules are defined in ranking-system-data-schema.md Section 8.1. Uniqueness by publication_id and manifest resolution require checks beyond this schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["index_version", "deployment_id", "publications"],
+  "properties": {
+    "index_version": {
+      "description": "Index format version. DS Section 8.1.",
+      "const": "1.0"
+    },
+    "deployment_id": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/$defs/PublicId"
+    },
+    "publications": {
+      "description": "Public publication order. Unique by publication_id. May be empty.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/RankingIndexEntry" }
+    }
+  },
+  "$defs": {
+    "RankingIndexEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["publication_id", "manifest_path"],
+      "properties": {
+        "publication_id": {
+          "$ref": "ranking-snapshot-2.0.schema.json#/$defs/PublicId"
+        },
+        "manifest_path": {
+          "$ref": "ranking-snapshot-2.0.schema.json#/$defs/RelativeUrlPath",
+          "description": "Relative URL path to the publication's manifest, resolved against the index URL."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ranking Snapshot - public envelope 3.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "deployment_id",
+    "generated_at",
+    "publication",
+    "season",
+    "methodology_description",
+    "boards",
+    "profiles",
+    "result_metrics",
+    "public_outcomes",
+    "side_definitions",
+    "role_definitions",
+    "public_facts_schema",
+    "included_matches"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "3.0"
+    },
+    "deployment_id": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/properties/deployment_id"
+    },
+    "generated_at": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/properties/generated_at"
+    },
+    "publication": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/properties/publication"
+    },
+    "season": {
+      "$ref": "#/$defs/PublicSeason"
+    },
+    "methodology_description": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/properties/methodology_description"
+    },
+    "boards": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/properties/boards"
+    },
+    "profiles": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/properties/profiles"
+    },
+    "result_metrics": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/properties/result_metrics"
+    },
+    "public_outcomes": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/properties/public_outcomes"
+    },
+    "side_definitions": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/properties/side_definitions"
+    },
+    "role_definitions": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/properties/role_definitions"
+    },
+    "public_facts_schema": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/properties/public_facts_schema"
+    },
+    "included_matches": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/properties/included_matches"
+    },
+    "extension_schema": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/properties/extension_schema"
+    }
+  },
+  "$defs": {
+    "PublicSeason": {
+      "description": "Matchmaking season. The end is unknown until maintenance begins.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "season_id",
+        "label",
+        "starts_at",
+        "ends_at"
+      ],
+      "properties": {
+        "season_id": {
+          "$ref": "ranking-snapshot-2.0.schema.json#/$defs/PublicId"
+        },
+        "label": {
+          "$ref": "ranking-snapshot-2.0.schema.json#/$defs/PublicText"
+        },
+        "starts_at": {
+          "$ref": "ranking-snapshot-2.0.schema.json#/$defs/Timestamp"
+        },
+        "ends_at": {
+          "anyOf": [
+            {
+              "$ref": "ranking-snapshot-2.0.schema.json#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
