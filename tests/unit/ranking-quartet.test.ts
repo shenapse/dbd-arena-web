@@ -1,8 +1,8 @@
 // The 1v4 quartet side of the snapshot loader, read from the sample snapshot
-// in docs/ref/examples/: per-match results from each board's side, the
+// in fixtures/ranking/: per-match results from each board's side, the
 // averages shown in the standings, and the evidence checks that fail a build.
 import { describe, expect, it } from 'vitest';
-import sample from '../../docs/ref/examples/ranking-snapshot-dbd-1v4-quartet.json';
+import sample from '../../fixtures/ranking/ranking-snapshot-dbd-1v4-quartet.json';
 import { loadLeaderboard, type RankingSnapshot } from '../../src/lib/ranking/snapshot';
 
 const fresh = (): RankingSnapshot => structuredClone(sample) as RankingSnapshot;

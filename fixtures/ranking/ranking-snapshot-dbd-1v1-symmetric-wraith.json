@@ -113,8 +113,8 @@
   "public_facts_schema": {
     "schema_id": "dbd-1v1-symmetric",
     "schema_version": "1.0",
-    "schema_path": "../schemas/dbd-1v1-symmetric-1.0.schema.json",
-    "documentation_path": "../ranking-evidence-dbd-1v1-symmetric.md",
+    "schema_path": "../../docs/ranking-kit/schemas/dbd-1v1-symmetric-1.0.schema.json",
+    "documentation_path": "../../docs/ranking-kit/ranking-evidence-dbd-1v1-symmetric.md",
     "description": "Winning seat and rounds won by each seat in a best-of-three symmetric 1v1 duel. The killer character is supplied by the publication scope."
   },
   "included_matches": [

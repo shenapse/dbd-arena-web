@@ -1,10 +1,13 @@
 # DBD 1v4 PUG Overall Survivors - Public Evidence Schema
 
+> **Deprecated.** This frozen [legacy reference](README.md) describes website fixtures.
+> See the [ranking kit](../../ranking-kit/ranking-website-integration.md) for the current handoff.
+
 This contract supports the
-[overall survivor sample](examples/ranking-snapshot-dbd-1v4-pug-survivors-overall.json).
+[overall survivor sample](../../../fixtures/ranking/ranking-snapshot-dbd-1v4-pug-survivors-overall.json).
 Its schema identity is `dbd-1v4-pug-overall-match`, version `1.0`, supporting
 envelope `2.0`. Base types and identity rules belong to the
-[public snapshot contract](ranking-system-data-schema.md).
+[public snapshot contract](../../ranking-kit/ranking-system-data-schema.md).
 
 ## Match facts
 
@@ -48,7 +51,7 @@ matches and still count as one distinct opponent.
 ## Eligibility and scores
 
 The sample uses the existing
-[DBD ranking extension](ranking-extension-dbd-1.0.md). Its
+[DBD ranking extension](../../ranking-kit/ranking-extension-dbd-1.0.md). Its
 `eligibility.rating` identifies and explains an equal-weight average of survivor
 entry ratings across all available killer characters. The snapshot is the source
 of truth for the component selection rule, common scale, missing-component policy,
@@ -63,7 +66,7 @@ methodology; an eligible opponent need not have a published ranking row.
 
 ## Validation and versioning
 
-The [evidence JSON Schema](schemas/dbd-1v4-pug-overall-match-1.0.schema.json)
+The missing schema `dbd-1v4-pug-overall-match-1.0.schema.json`
 checks fact types and required fields by referencing the existing PUG field
 schemas and envelope types. Publish those transitive dependencies and the linked
 documentation with their relative paths preserved.

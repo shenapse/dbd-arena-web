@@ -1,9 +1,12 @@
 # DBD 1v4 PUG - Public Evidence Schema
 
+> **Deprecated.** This frozen [legacy reference](README.md) describes website fixtures.
+> See the [ranking kit](../../ranking-kit/ranking-website-integration.md) for the current handoff.
+
 This contract defines `public_facts` for the
-[PUG sample snapshot](examples/ranking-snapshot-dbd-1v4-pug.json). It uses
+[PUG sample snapshot](../../../fixtures/ranking/ranking-snapshot-dbd-1v4-pug.json). It uses
 the types and identity rules in the
-[public snapshot contract](ranking-system-data-schema.md). Its schema identity
+[public snapshot contract](../../ranking-kit/ranking-system-data-schema.md). Its schema identity
 is `dbd-1v4-pug-match`, version `1.0`, and it supports envelope `2.0`.
 
 ## Match facts
@@ -54,12 +57,12 @@ without changing their profile ID or creating another ranking row.
 - This evidence contract does not prescribe eligibility, score calculation, or
   party-related score adjustments. The sample's methodology explains its
   illustrative scores. The sample uses the
-  [DBD ranking extension](ranking-extension-dbd-1.0.md) for board eligibility
+  [DBD ranking extension](../../ranking-kit/ranking-extension-dbd-1.0.md) for board eligibility
   requirements and each row's `eligible_match_count`.
 
 ## Validation and versioning
 
-The [JSON Schema](schemas/dbd-1v4-pug-match-1.0.schema.json) validates each
+The missing schema `dbd-1v4-pug-match-1.0.schema.json` validates each
 `public_facts` object's structure and field constraints. It reuses types from
 the envelope `2.0` schema by relative reference; publish both artifacts together.
 Whole-snapshot checks must additionally enforce the membership partition,

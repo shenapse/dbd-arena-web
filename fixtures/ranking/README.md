@@ -1,9 +1,17 @@
-# Sample ranking snapshots
+# Website leaderboard fixtures
 
-All snapshots use envelope `2.0` and the
-[DBD ranking extension](../ranking-extension-dbd-1.0.md). Their
-`extension_schema` references identify the contract for eligibility and
-`eligible_match_count`; these meanings are not part of the base envelope.
+The website owns these seven fictional snapshots. They exercise preview pages
+and regression tests independently of kit updates. For the current publisher
+handoff, start with the [integration guide](../../docs/ranking-kit/ranking-website-integration.md).
+
+Run `npm run dev` and open a preview under `/preview/leaderboards/` using
+`1v1-symmetric/`, `1v4-quartet/` or `1v4-pug/`. The preview registry selects
+fixtures by filename.
+
+The four 1v1 snapshots use envelope 1.1. The three 1v4 snapshots use envelope
+2.0 and the [DBD ranking extension](../../docs/ranking-kit/ranking-extension-dbd-1.0.md).
+The [legacy 1v4 notes](../../docs/legacy/ranking/) explain the two unavailable
+PUG schema paths. The loader reads fixture data directly.
 
 ## Symmetric 1v1
 
@@ -12,9 +20,8 @@ is a fictional fixture for reviewing a rendered leaderboard, player details,
 and match evidence. It contains one Trapper board, six players, and twelve duels.
 Load the JSON directly; the website needs no private catalogs or generator data.
 
-The [public snapshot contract](../ranking-system-data-schema.md) and
-[symmetric 1v1 evidence contract](../ranking-evidence-dbd-1v1-symmetric.md)
-remain authoritative. Scores are hand-authored, not model output. The entry
+See the [1v1 evidence guide](../../docs/ranking-kit/ranking-evidence-dbd-1v1-symmetric.md).
+Scores are hand-authored, not model output. The entry
 rating scale, thresholds, and repeat-encounter policy are illustrative choices,
 not proposed production settings.
 
@@ -42,9 +49,8 @@ The Nurse. It contains three killer players, three survivor parties with four
 published members each, and ten matches. Survivors queue together as a group
 of four; each party occupies one leaderboard row and counts as one opponent.
 
-The [public snapshot contract](../ranking-system-data-schema.md) and
-[quartet evidence contract](../ranking-evidence-dbd-1v4-quartet.md) remain
-authoritative. Scores, entry thresholds, and the repeat-encounter policy are
+See the [legacy quartet notes](../../docs/legacy/ranking/ranking-evidence-dbd-1v4-quartet.md).
+Scores, entry thresholds, and the repeat-encounter policy are
 illustrative. Load the JSON directly; no private catalogs are needed.
 
 | Review case | What the fixture makes visible |
@@ -70,7 +76,7 @@ Each match counts once per player regardless of opponent count or party size.
 All displayed rows meet their board's requirements. Scores are illustrative;
 no repeat-encounter limits apply.
 
-The [PUG evidence contract](../ranking-evidence-dbd-1v4-pug.md) defines party
+The [PUG evidence reference](../../docs/legacy/ranking/ranking-evidence-dbd-1v4-pug.md) defines party
 membership under each match's `public_facts`. `survivor_parties` lists who
 queued together, and `solo_survivor_profile_ids` explicitly lists solo entrants.
 Every survivor appears exactly once across these lists. Party membership can
@@ -102,7 +108,7 @@ empty. Killer players appear in match sides and public profiles; there is no
 killer board. Each match records its generators remaining and hooks as the
 per-killer PUG sample does, and identifies its killer character in
 `public_facts.killer_character` under the
-[overall PUG evidence contract](../ranking-evidence-dbd-1v4-pug-overall.md).
+[overall PUG evidence reference](../../docs/legacy/ranking/ranking-evidence-dbd-1v4-pug-overall.md).
 
 The board's `eligibility.rating` defines an equal-weight average of survivor
 ratings across all available killer characters, including how missing ratings
@@ -114,14 +120,3 @@ Trapper matches contribute naturally to overall survivor performance alongside
 matches against the other killer characters. Killer players use multiple
 characters but still count as one opponent each. Party and solo membership
 remain explicit for every match. Scores are hand-authored illustrations.
-
-## Previewing a snapshot
-
-For a local preview, serve this directory with its parent documentation and
-`schemas` directory so the relative extension and evidence links resolve. For a
-published preview, also publish the envelope schema and linked documentation,
-preserve their relative paths, and pin extension and evidence artifacts to their
-declared versions as required by the public contract. Do not copy schema
-definitions into the fixture or website. Evidence schemas retain references to
-common types in the `1.0` envelope artifact, so publish that transitive dependency
-as well as `2.0`.

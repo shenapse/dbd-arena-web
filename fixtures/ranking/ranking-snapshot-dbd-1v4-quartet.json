@@ -3,8 +3,8 @@
   "extension_schema": {
     "schema_id": "dbd-ranking",
     "schema_version": "1.0",
-    "schema_path": "../schemas/dbd-ranking-1.0.schema.json",
-    "documentation_path": "../ranking-extension-dbd-1.0.md",
+    "schema_path": "../../docs/ranking-kit/schemas/dbd-ranking-1.0.schema.json",
+    "documentation_path": "../../docs/ranking-kit/ranking-extension-dbd-1.0.md",
     "description": "DBD ranking eligibility requirements and included eligible-match counts."
   },
   "deployment_id": "ranking-demo",
@@ -193,8 +193,8 @@
   "public_facts_schema": {
     "schema_id": "dbd-1v4-quartet-match",
     "schema_version": "1.0",
-    "schema_path": "../schemas/dbd-1v4-quartet-match-1.0.schema.json",
-    "documentation_path": "../ranking-evidence-dbd-1v4-quartet.md",
+    "schema_path": "../../docs/legacy/ranking/schemas/dbd-1v4-quartet-match-1.0.schema.json",
+    "documentation_path": "../../docs/legacy/ranking/ranking-evidence-dbd-1v4-quartet.md",
     "description": "Winning side or draw, generators remaining, hooks, and kills for a 1v4 quartet match. The killer character comes from publication scope. Published group members describe the generation-time roster, not a historical match lineup."
   },
   "included_matches": [

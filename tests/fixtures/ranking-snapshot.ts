@@ -1,5 +1,5 @@
 // Synthetic ranking snapshots for tests. The sample snapshots in
-// docs/ref/examples/ have a handful of players; these produce boards of any
+// fixtures/ranking/ have a handful of players; these produce boards of any
 // length that still pass loadLeaderboard's validation.
 //
 // Board b, row i (both 0-based) is the profile "p-b<b>-<i>", ranked i + 1, with
@@ -117,8 +117,8 @@ export function makeSnapshot(boards: BoardSpec[]): RankingSnapshot {
     public_facts_schema: {
       schema_id: 'dbd-1v1-symmetric',
       schema_version: '1.0',
-      schema_path: '../schemas/dbd-1v1-symmetric-1.0.schema.json',
-      documentation_path: '../ranking-evidence-dbd-1v1-symmetric.md',
+      schema_path: '../../docs/ranking-kit/schemas/dbd-1v1-symmetric-1.0.schema.json',
+      documentation_path: '../../docs/ranking-kit/ranking-evidence-dbd-1v1-symmetric.md',
       description: 'Test fixture facts.',
     },
     included_matches: matches,

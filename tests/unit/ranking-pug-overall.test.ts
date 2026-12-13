@@ -1,9 +1,9 @@
 // The overall 1v4 PUG side of the snapshot loader, read from the sample
-// snapshot in docs/ref/examples/: one survivor board across every killer
+// snapshot in fixtures/ranking/: one survivor board across every killer
 // character, killer players only as match opponents, and the evidence checks
 // that fail a build.
 import { describe, expect, it } from 'vitest';
-import sample from '../../docs/ref/examples/ranking-snapshot-dbd-1v4-pug-survivors-overall.json';
+import sample from '../../fixtures/ranking/ranking-snapshot-dbd-1v4-pug-survivors-overall.json';
 import { loadLeaderboard, type RankingSnapshot } from '../../src/lib/ranking/snapshot';
 
 const fresh = (): RankingSnapshot => structuredClone(sample) as RankingSnapshot;
