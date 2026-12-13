@@ -48,6 +48,7 @@ import {
   type QueueUnit,
 } from './snapshot';
 import { DEFAULT_PAGE_SIZE, pageParamName, searchText } from './standings-controls';
+import { attr, html, type Html } from './html';
 
 export interface LeaderboardOptions {
   /** One sentence for every board, or one per board in board order. */
@@ -58,40 +59,6 @@ export interface LeaderboardOptions {
   season?: string;
   /** Rows per page. Boards with no more rows than this get no pager. */
   pageSize?: number;
-}
-
-// ---- Escaping template ----
-
-/** Markup that is already safe; everything else interpolated into html`` is escaped. */
-class Html {
-  constructor(readonly value: string) {}
-  toString() {
-    return this.value;
-  }
-}
-
-type Part = Html | string | number | boolean | null | undefined | Part[];
-
-const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-
-export function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (c) => ESCAPES[c]);
-}
-
-function part(value: Part): string {
-  if (value instanceof Html) return value.value;
-  if (Array.isArray(value)) return value.map(part).join('');
-  if (value === null || value === undefined || value === false || value === true) return '';
-  return escapeHtml(String(value));
-}
-
-function html(strings: TemplateStringsArray, ...values: Part[]): Html {
-  return new Html(strings.reduce((out, s, i) => out + part(values[i - 1]) + s));
-}
-
-/** An attribute, left out when its value is undefined. */
-function attr(name: string, value: string | number | undefined): Html {
-  return new Html(value === undefined ? '' : ` ${name}="${escapeHtml(String(value))}"`);
 }
 
 // ---- Queue units (opponents and teammates of a match) ----
