@@ -6,7 +6,9 @@
 // killer banner, killer strip led by "All", the leaderboard, then the link
 // back to the umbrella page (IndexLeaderboardCards.astro). With a mode, only
 // that game mode's publications are offered and the mode supplies the page
-// copy (src/lib/ranking/modes.ts).
+// copy (src/lib/ranking/modes.ts). #sample-notice is shown while the standings
+// are fictional samples for a season nobody qualifies for yet
+// (src/lib/ranking/samples.ts).
 import { Aside } from '@astrojs/starlight/components';
 import '../styles/killer-banner.css';
 import '../styles/leaderboard-switcher.css';
@@ -51,6 +53,13 @@ const banners = await bannerSources();
       This preview loads the live ranking index. Select a player to see the matches behind their standing.
     </Aside>
   )}
+
+  <div id="sample-notice" hidden>
+    <Aside type="caution" title="Fictional sample standings">
+      No player meets this season’s eligibility requirements yet. Until one does, the players,
+      matches, and scores below are made up to show how the leaderboard will look.
+    </Aside>
+  </div>
 
   <div class="season-bar not-content">
     <label class="season-bar__season">

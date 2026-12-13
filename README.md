@@ -27,7 +27,11 @@ shows the same index limited to symmetric 1v1 publications, one card per
 killer, with leaderboard pages at
 `/preview/leaderboards/1v1-symmetric/leaderboard/?publication=<ID>`. To tell
 a publication's game mode, these pages load every publication's current
-snapshot. The 1v4 preview URLs still use the website fixtures.
+snapshot. While a symmetric 1v1 season is in progress and no player is
+eligible yet, as for The Trapper in the live index today, the card and the
+leaderboard show fictional sample standings from the
+[website fixtures](fixtures/ranking/), marked as a sample. The first eligible
+player replaces them. The 1v4 preview URLs still use the website fixtures.
 
 Set `PUBLIC_RANKING_INDEX_URL` before starting Astro or building the site.
 

@@ -28,6 +28,8 @@ export interface CardContent {
   view: LeaderboardView | { status: string };
   /** Reader-facing season name. Falls back to the snapshot's season label. */
   season?: string;
+  /** The standings are fictional sample data standing in for an empty season (./samples.ts). */
+  sample?: boolean;
 }
 
 /** Portrait options shared by every card. The art is drawn about 16rem wide (see LeaderboardCards.astro). */
@@ -64,7 +66,7 @@ function boards(view: LeaderboardView) {
 }
 
 /** One `<article class="lb-card">`. */
-export function renderCardHtml({ id, label, href, portrait, view, season }: CardContent): string {
+export function renderCardHtml({ id, label, href, portrait, view, season, sample }: CardContent): string {
   const headingId = `leaderboard-${id}`;
   const loaded = 'snapshot' in view;
   return html`<article class="lb-card" aria-labelledby="${headingId}"><div class="lb-card__portrait">${
@@ -75,7 +77,9 @@ export function renderCardHtml({ id, label, href, portrait, view, season }: Card
     )}${attr('height', portrait.height)} loading="lazy" decoding="async">`
   }</div><div class="lb-card__body"><h2 id="${headingId}" class="lb-card__title"><a class="lb-card__link"${attr('href', href)}>${label}</a></h2>${
     loaded
-      ? html`<p class="lb-card__season">${season ?? view.snapshot.season.label}</p>${boards(view)}`
+      ? html`<p class="lb-card__season">${season ?? view.snapshot.season.label}</p>${
+          sample && html`<p class="lb-card__sample">Fictional sample: no player is eligible yet</p>`
+        }${boards(view)}`
       : html`<p class="lb-card__status">${view.status}</p>`
   }</div></article>`.value;
 }

@@ -266,3 +266,56 @@ test('a 1v1 leaderboard that fails to load can be retried', async ({ page }) => 
   await page.getByRole('button', { name: 'Retry' }).click();
   await expect(page.locator('#standings')).toContainText('Autumn 2026');
 });
+
+// A symmetric 1v1 publication can go live before anyone qualifies. The Trapper
+// season served here is the publisher's own snapshot of that state
+// (tests/fixtures/ranking-snapshot-live-trapper-empty.json), moved into the
+// kit's deployment. While its season is in progress, the pages show the
+// website's fictional Trapper sample instead and say so.
+async function addEmptyTrapperPublication(page: Page) {
+  const trapper = JSON.parse(readFileSync('tests/fixtures/ranking-snapshot-live-trapper-empty.json', 'utf8'));
+  trapper.deployment_id = 'website-preview';
+  const id = trapper.publication.publication_id as string;
+  await page.route(indexPath, async route => {
+    const index = await (await route.fetch()).json();
+    index.publications.push({ publication_id: id, label: trapper.publication.label,
+      manifest_path: 'publications/trapper/manifest.json' });
+    await route.fulfill({ json: index });
+  });
+  await page.route('**/publications/trapper/manifest.json', route => route.fulfill({ json: {
+    manifest_version: '2.0', deployment_id: trapper.deployment_id, publication_id: id,
+    season: trapper.season, snapshot_schema_version: trapper.schema_version,
+    generated_at: trapper.generated_at, snapshot_path: 'snapshots/current.json', past_seasons: [],
+  } }));
+  await page.route('**/publications/trapper/snapshots/current.json', route => route.fulfill({ json: trapper }));
+  return id;
+}
+
+const trapperSample = ['夜凪', 'Morrow', 'Echo', 'Echo', 'Last Lantern at the Exit Gate', 'Mika'];
+
+test('a 1v1 season without eligible players shows fictional sample standings, marked as such', async ({ page }) => {
+  const trapper = await addEmptyTrapperPublication(page);
+  await page.goto(symmetricUmbrella);
+  const cards = page.locator('#cards .lb-card');
+  await expect(cards.locator('.lb-card__title')).toHaveText(['The Wraith', 'The Trapper']);
+  await expect(cards.first().locator('.lb-card__sample')).toHaveCount(0);
+  const card = cards.last();
+  await expect(card.locator('.lb-card__season')).toHaveText('Season 0');
+  await expect(card.locator('.lb-card__sample')).toHaveText('Fictional sample: no player is eligible yet');
+  await expect(card.locator('.lb-card__display-name')).toHaveText(trapperSample.slice(0, 4));
+  await expect(card.locator('.lb-card__portrait img')).toBeVisible();
+
+  await card.click();
+  await expect(page).toHaveURL(new RegExp(`publication=${trapper}`));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Trapper 1v1 Leaderboard');
+  await expect(page.locator('#sample-notice')).toBeVisible();
+  await expect(page.locator('#sample-notice')).toContainText('Fictional sample standings');
+  const board = page.locator('#standings');
+  await expect(board.locator('.ranking__meta').first()).toContainText('Season 0 · In progress');
+  await expect(board.locator('.standing__display-name:visible')).toHaveText(trapperSample);
+  await expect(page.locator('#banner img')).toBeVisible();
+
+  await page.locator('#publications').getByRole('link', { name: 'The Wraith' }).click();
+  await expect(board.locator('.standing__display-name:visible')).toHaveText(['Echo', 'Echo', '月']);
+  await expect(page.locator('#sample-notice')).toBeHidden();
+});

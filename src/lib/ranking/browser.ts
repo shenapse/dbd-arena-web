@@ -15,13 +15,16 @@
 // whose current season follows that mode's evidence contract, name each by the
 // killer its scope names and use the mode's page copy. Telling the mode needs
 // each publication's current snapshot, so a mode's leaderboard page loads
-// those too, not just the chosen one.
+// those too, not just the chosen one. A symmetric 1v1 season in progress
+// that no player qualifies for yet shows fictional sample standings instead,
+// marked as such (samples.ts).
 import { normalize } from '../balancing/normalize';
 import type { BannerSource } from '../killers/banners';
 import { renderCardHtml, type CardImage } from './cards-html';
 import { discover, loadSeason, seasons, type Choice, type SeasonChoice, type SeasonView } from './discovery';
 import { renderLeaderboardHtml } from './leaderboard-html';
 import { modeFor } from './modes';
+import { withSample, type ShownView } from './samples';
 import { formatDate, loadLeaderboard, type LeaderboardFormat, type LeaderboardView } from './snapshot';
 import { initStandings } from './standings-dom';
 
@@ -70,13 +73,13 @@ export function startLeaderboardCards(root: HTMLElement) {
   const retry = root.querySelector<HTMLButtonElement>('#retry')!;
   let pending: AbortController | undefined;
 
-  function card(choice: Choice, id: string, view: LeaderboardView | { status: string }) {
+  function card(choice: Choice, id: string, view: LeaderboardView | { status: string }, sample = false) {
     const loaded = 'snapshot' in view;
     const portrait = loaded ? artFor(portraits, view) : undefined;
     const label = mode && loaded ? killerOf(view) : choice.label;
     const template = document.createElement('template');
     template.innerHTML = renderCardHtml({
-      id, label, href: leaderboardHref(base, choice.publication_id), portrait, view,
+      id, label, href: leaderboardHref(base, choice.publication_id), portrait, view, sample,
     });
     return template.content.firstElementChild!;
   }
@@ -90,7 +93,9 @@ export function startLeaderboardCards(root: HTMLElement) {
         slot.remove();
         return false;
       }
-      slot.replaceWith(card(choice, id, view));
+      const shown = await withSample(view);
+      if (signal.aborted) return false;
+      slot.replaceWith(card(choice, id, shown.view, shown.sample));
     } catch (error) {
       if (signal.aborted) return false;
       console.warn('Ranking request failed', error);
@@ -144,6 +149,7 @@ export function startRankings(root: HTMLElement) {
   const standings = root.querySelector<HTMLElement>('#standings')!;
   const banner = root.querySelector<HTMLElement>('#banner')!;
   const bannerImage = banner.querySelector('img')!;
+  const sampleNotice = root.querySelector<HTMLElement>('#sample-notice')!;
   let choices: Choice[] = [];
   let current: string | undefined;
   let entries: SeasonChoice[] = [];
@@ -266,8 +272,9 @@ export function startRankings(root: HTMLElement) {
     else history.replaceState(history.state, '', page);
   }
 
-  function show(content?: HTMLElement, view?: LeaderboardView) {
+  function show(content?: HTMLElement, view?: LeaderboardView, sample = false) {
     standings.replaceChildren(...(content ? [content] : []));
+    sampleNotice.hidden = !sample;
     showBanner(view);
     initStandings(standings);
   }
@@ -277,8 +284,7 @@ export function startRankings(root: HTMLElement) {
     show();
   }
 
-  function render(season: SeasonView) {
-    const view = loadLeaderboard(season.data);
+  function render(season: SeasonView, { view, sample }: ShownView) {
     const ranking = document.createElement('div');
     ranking.className = 'ranking ranking--js';
     ranking.innerHTML = renderLeaderboardHtml(view, {
@@ -288,7 +294,7 @@ export function startRankings(root: HTMLElement) {
       competition: mode?.competition,
       season: seasonText(season.data.season),
     });
-    show(ranking, view);
+    show(ranking, view, sample);
   }
 
   // Selection changes can reuse the menus already fetched. Refreshes always
@@ -341,7 +347,11 @@ export function startRankings(root: HTMLElement) {
       link(choice.publication_id, entry.season.season_id);
       const view = await loadSeason(choice, entry, signal, previous);
       if (signal.aborted) return;
-      if (view !== previous) render(view);
+      if (view !== previous) {
+        const shown = await withSample(loadLeaderboard(view.data));
+        if (signal.aborted) return;
+        render(view, shown);
+      }
       previous = view;
       status.textContent = '';
       refresh.textContent = 'Refresh';
