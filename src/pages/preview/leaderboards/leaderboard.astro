@@ -1,60 +1,12 @@
 ---
-// One leaderboard loaded in the browser from the ranking index, at
-// /preview/leaderboards/leaderboard/?publication=<publication ID>: the chosen
-// publication's current and past seasons, and the chosen season's standings
-// (see src/lib/ranking/browser.ts). Laid out like the per-killer fixture
-// previews: killer banner, killer strip led by "All", the leaderboard, then
-// the link back to the umbrella page (./index.astro). Unlisted (UX
-// structure §5).
+// One leaderboard from the ranking index, at
+// /preview/leaderboards/leaderboard/?publication=<publication ID>. Its killer
+// strip offers every publication and leads back to ./index.astro. Unlisted
+// (UX structure §5).
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { Aside } from '@astrojs/starlight/components';
-import '../../../styles/killer-banner.css';
-import '../../../styles/leaderboard-switcher.css';
-import '../../../styles/ranking-leaderboard.css';
-import '../../../styles/ranking-seasons.css';
-import { bannerSources } from '../../../lib/killers/banners';
-import { RANKING_INDEX, RANKING_INDEX_IS_SAMPLE, RANKINGS_PATH, UNLISTED_PREVIEW } from '../../../lib/ranking/publications';
-
-const banners = await bannerSources();
+import IndexLeaderboard from '@components/IndexLeaderboard.astro';
+import { RANKINGS_PATH, UNLISTED_PREVIEW } from '../../../lib/ranking/publications';
 ---
 <StarlightPage frontmatter={{ title: 'Leaderboard', ...UNLISTED_PREVIEW }}>
-  <div id="rankings" data-index={RANKING_INDEX} data-umbrella={RANKINGS_PATH} data-banners={JSON.stringify(banners)}>
-    <div id="banner" class="killer-banner not-content" hidden>
-      <img alt="" loading="eager" />
-    </div>
-
-    <nav id="publications" class="lb-switcher not-content" aria-label="Leaderboards" hidden>
-      <ul class="lb-switcher__list"></ul>
-    </nav>
-
-    {RANKING_INDEX_IS_SAMPLE ? (
-      <Aside type="caution" title="Fictional sample data">
-        This preview loads the sample ranking index from the publisher’s website kit.
-        Players, matches, and scores are made up. Select a player to see the matches behind their standing.
-      </Aside>
-    ) : (
-      <Aside title="Publisher data">
-        This preview loads the live ranking index. Select a player to see the matches behind their standing.
-      </Aside>
-    )}
-
-    <div class="season-bar not-content">
-      <label class="season-bar__season">
-        <span class="season-bar__label">Season</span>
-        <select id="season" disabled></select>
-      </label>
-      <button id="refresh" class="season-bar__refresh" type="button">Refresh</button>
-    </div>
-
-    <p id="status" class="season-status not-content" role="status"></p>
-    <noscript>Enable JavaScript to load published seasons.</noscript>
-    <div id="standings"></div>
-  </div>
-
-  <p><a href={RANKINGS_PATH}>← All leaderboards</a></p>
+  <IndexLeaderboard umbrella={RANKINGS_PATH} backLabel="← All leaderboards" />
 </StarlightPage>
-
-<script>
-  import { startRankings } from '../../../lib/ranking/browser';
-  startRankings(document.querySelector<HTMLElement>('#rankings')!);
-</script>

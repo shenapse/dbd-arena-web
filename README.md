@@ -20,8 +20,14 @@ served from `/ranking-kit/examples/ranking/index.json`. Like the per-mode previe
 the umbrella page shows one card per publication with its current leaders, and
 each card leads to that publication's leaderboard page at
 `/preview/leaderboards/leaderboard/?publication=<ID>`. Select a season there and
-copy the address to share the selection. The older per-mode preview URLs still
-use the website fixtures.
+copy the address to share the selection.
+
+[/preview/leaderboards/1v1-symmetric/](http://localhost:4321/preview/leaderboards/1v1-symmetric/)
+shows the same index limited to symmetric 1v1 publications, one card per
+killer, with leaderboard pages at
+`/preview/leaderboards/1v1-symmetric/leaderboard/?publication=<ID>`. To tell
+a publication's game mode, these pages load every publication's current
+snapshot. The 1v4 preview URLs still use the website fixtures.
 
 Set `PUBLIC_RANKING_INDEX_URL` before starting Astro or building the site.
 

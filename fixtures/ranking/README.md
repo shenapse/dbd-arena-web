@@ -5,8 +5,9 @@ and regression tests independently of kit updates. For the current publisher
 handoff, start with the [integration guide](../../docs/ranking-kit/ranking-website-integration.md).
 
 Run `npm run dev` and open a preview under `/preview/leaderboards/` using
-`1v1-symmetric/`, `1v4-quartet/` or `1v4-pug/`. The preview registry selects
-fixtures by filename.
+`1v4-quartet/` or `1v4-pug/`. The preview registry selects fixtures by
+filename. The `1v1-symmetric/` previews load the ranking index instead, so no
+page renders the 1v1 snapshots; they remain as review material.
 
 The four 1v1 snapshots use envelope 1.1. The three 1v4 snapshots use envelope
 2.0 and the [DBD ranking extension](../../docs/ranking-kit/ranking-extension-dbd-1.0.md).

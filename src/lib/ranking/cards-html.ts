@@ -1,8 +1,9 @@
 // Markup of the leaderboard cards on an umbrella page as an HTML string. One
-// renderer serves both umbrella pages, so they share one design:
+// renderer serves every umbrella page, so they share one design:
 //   - LeaderboardCards.astro renders the build-time fixture previews with it,
 //   - ./browser.ts renders the publications it loads from the ranking index
-//     with it, first as placeholders and then card by card as each loads.
+//     with it, card by card as each loads (after placeholders, unless the
+//     page shows a single game mode).
 // Styles live in src/styles/leaderboard-cards.css; LeaderboardCards.astro
 // describes the design.
 import { attr, html } from './html';

@@ -1,21 +1,28 @@
 // The index-driven leaderboard pages, laid out like the build-time previews
 // of each game mode: an umbrella page and one page per leaderboard.
-//   - startLeaderboardCards() runs the umbrella page
-//     (src/pages/preview/leaderboards/index.astro): one card per publication
+//   - startLeaderboardCards() runs an umbrella page
+//     (src/components/IndexLeaderboardCards.astro): one card per publication
 //     in the ranking index, showing its current season's leaders
 //     (cards-html.ts).
-//   - startRankings() runs the leaderboard page
-//     (src/pages/preview/leaderboards/leaderboard.astro): discovers the
-//     chosen publication's seasons, loads the chosen snapshot and shows it with
-//     the killer banner, the killer switcher strip (led by the "All" pill back
-//     to the umbrella page) and the leaderboard (leaderboard-html.ts,
+//   - startRankings() runs a leaderboard page
+//     (src/components/IndexLeaderboard.astro): discovers the chosen
+//     publication's seasons, loads the chosen snapshot and shows it with the
+//     killer banner, the killer switcher strip (led by the "All" pill back to
+//     the umbrella page) and the leaderboard (leaderboard-html.ts,
 //     standings-dom.ts).
+// Both pages cover every publication in the index unless the page names a
+// game mode in data-mode (modes.ts). Then they keep only the publications
+// whose current season follows that mode's evidence contract, name each by the
+// killer its scope names and use the mode's page copy. Telling the mode needs
+// each publication's current snapshot, so a mode's leaderboard page loads
+// those too, not just the chosen one.
 import { normalize } from '../balancing/normalize';
 import type { BannerSource } from '../killers/banners';
 import { renderCardHtml, type CardImage } from './cards-html';
 import { discover, loadSeason, seasons, type Choice, type SeasonChoice, type SeasonView } from './discovery';
 import { renderLeaderboardHtml } from './leaderboard-html';
-import { formatDate, loadLeaderboard, type LeaderboardView } from './snapshot';
+import { modeFor } from './modes';
+import { formatDate, loadLeaderboard, type LeaderboardFormat, type LeaderboardView } from './snapshot';
 import { initStandings } from './standings-dom';
 
 /** "Autumn 2026 · In progress", "Summer 2026 · Ended Oct 1, 2026". */
@@ -29,6 +36,17 @@ function artFor<T>(art: Record<string, T>, view: LeaderboardView | undefined): T
   return labels.map((label) => art[normalize(label)] ?? art[normalize('The ' + label)]).find(Boolean);
 }
 
+/** The killer a publication's scope names, e.g. "The Wraith". */
+function killerOf(view: LeaderboardView) {
+  return view.snapshot.publication.scope.map(({ value }) => value.label).join(' · ');
+}
+
+/** A publication's current season. */
+async function currentView(choice: Choice, signal: AbortSignal) {
+  const [current] = await seasons(choice, signal);
+  return loadLeaderboard((await loadSeason(choice, current, signal)).data);
+}
+
 /** The leaderboard page of a publication, relative to the umbrella page. */
 function leaderboardHref(base: string, publicationId: string) {
   return base + '?' + new URLSearchParams({ publication: publicationId });
@@ -38,10 +56,14 @@ function leaderboardHref(base: string, publicationId: string) {
  * The umbrella page: a card per publication, in index order, each linking to
  * its leaderboard page. Cards appear as soon as the index is read and fill in
  * as each publication's current season loads; one that fails keeps its link.
+ * On a mode's page a card appears only once its season shows it belongs to
+ * the mode, titled by its killer; one that fails cannot tell and is kept.
  */
 export function startLeaderboardCards(root: HTMLElement) {
   const url = new URL(root.dataset.index!, location.href);
   const base = root.dataset.leaderboard!;
+  const mode = modeFor(root.dataset.mode);
+  const empty = `No ${mode?.noun ?? 'rankings'} have been published yet.`;
   const portraits: Record<string, CardImage> = JSON.parse(root.dataset.portraits ?? '{}');
   const cards = root.querySelector<HTMLElement>('#cards')!;
   const status = root.querySelector<HTMLElement>('#status')!;
@@ -49,24 +71,32 @@ export function startLeaderboardCards(root: HTMLElement) {
   let pending: AbortController | undefined;
 
   function card(choice: Choice, id: string, view: LeaderboardView | { status: string }) {
-    const portrait = 'snapshot' in view ? artFor(portraits, view) : undefined;
+    const loaded = 'snapshot' in view;
+    const portrait = loaded ? artFor(portraits, view) : undefined;
+    const label = mode && loaded ? killerOf(view) : choice.label;
     const template = document.createElement('template');
     template.innerHTML = renderCardHtml({
-      id, label: choice.label, href: leaderboardHref(base, choice.publication_id), portrait, view,
+      id, label, href: leaderboardHref(base, choice.publication_id), portrait, view,
     });
     return template.content.firstElementChild!;
   }
 
-  async function fill(choice: Choice, id: string, slot: Element, signal: AbortSignal) {
+  /** Replaces the slot with the publication's card, or drops it; true when a card is shown. */
+  async function fill(choice: Choice, id: string, slot: ChildNode, signal: AbortSignal) {
     try {
-      const [current] = await seasons(choice, signal);
-      const season = await loadSeason(choice, current, signal);
-      if (!signal.aborted) slot.replaceWith(card(choice, id, loadLeaderboard(season.data)));
+      const view = await currentView(choice, signal);
+      if (signal.aborted) return false;
+      if (mode && view.format !== mode.format) {
+        slot.remove();
+        return false;
+      }
+      slot.replaceWith(card(choice, id, view));
     } catch (error) {
-      if (signal.aborted) return;
+      if (signal.aborted) return false;
       console.warn('Ranking request failed', error);
       slot.replaceWith(card(choice, id, { status: 'Could not load these standings.' }));
     }
+    return true;
   }
 
   async function update() {
@@ -79,10 +109,14 @@ export function startLeaderboardCards(root: HTMLElement) {
     try {
       const choices = await discover(url, signal);
       if (signal.aborted) return;
-      status.textContent = choices.length ? '' : 'No rankings have been published yet.';
-      const slots = choices.map((choice, i) => card(choice, 'publication-' + i, { status: 'Loading…' }));
+      // A mode's page cannot tell which publications belong to it yet, so
+      // it holds their places with empty nodes instead of placeholder cards.
+      status.textContent = !choices.length ? empty : mode ? 'Loading rankings…' : '';
+      const slots = choices.map((choice, i) =>
+        mode ? document.createComment(choice.publication_id) : card(choice, 'publication-' + i, { status: 'Loading…' }));
       cards.replaceChildren(...slots);
-      await Promise.all(choices.map((choice, i) => fill(choice, 'publication-' + i, slots[i], signal)));
+      const shown = await Promise.all(choices.map((choice, i) => fill(choice, 'publication-' + i, slots[i], signal)));
+      if (mode && !signal.aborted) status.textContent = shown.some(Boolean) ? '' : empty;
     } catch (error) {
       if (signal.aborted) return;
       console.warn('Ranking request failed', error);
@@ -98,6 +132,8 @@ export function startLeaderboardCards(root: HTMLElement) {
 export function startRankings(root: HTMLElement) {
   const url = new URL(root.dataset.index!, location.href);
   const umbrella = root.dataset.umbrella!;
+  const mode = modeFor(root.dataset.mode);
+  const empty = `No ${mode?.noun ?? 'rankings'} have been published yet.`;
   const banners: Record<string, BannerSource> = JSON.parse(root.dataset.banners ?? '{}');
   const heading = document.getElementById('_top');
   const pageTitle = { heading: heading?.textContent ?? '', document: document.title };
@@ -113,6 +149,49 @@ export function startRankings(root: HTMLElement) {
   let entries: SeasonChoice[] = [];
   let previous: SeasonView | undefined;
   let pending: AbortController | undefined;
+  /** On a mode's page, what each publication's current season showed, by publication ID. */
+  const known = new Map<string, { href: string; format: LeaderboardFormat; killer: string }>();
+
+  /**
+   * The mode and killer of a publication's current season. A snapshot already
+   * seen is not loaded again, and a publication that fails keeps what its
+   * last good season showed.
+   */
+  async function classify(choice: Choice, signal: AbortSignal) {
+    const id = choice.publication_id;
+    try {
+      const [entry] = await seasons(choice, signal);
+      const seen = known.get(id);
+      if (seen?.href === entry.url.href) return seen;
+      const view = loadLeaderboard((await loadSeason(choice, entry, signal)).data);
+      const result = { href: entry.url.href, format: view.format, killer: killerOf(view) };
+      known.set(id, result);
+      return result;
+    } catch (error) {
+      const seen = known.get(id);
+      if (seen && !signal.aborted) return seen;
+      throw error;
+    }
+  }
+
+  /**
+   * The publications the page shows, in index order: all of them, or on a
+   * mode's page those of the mode, labelled by their killer. Failures only
+   * matter when they may hide the publication asked for, or every one.
+   */
+  async function shown(all: Choice[], wanted: string | null, signal: AbortSignal): Promise<Choice[]> {
+    if (!mode) return all;
+    const results = await Promise.allSettled(all.map((choice) => classify(choice, signal)));
+    const matching = all.flatMap((choice, i) => {
+      const result = results[i];
+      return result.status === 'fulfilled' && result.value.format === mode.format
+        ? [{ ...choice, label: result.value.killer }] : [];
+    });
+    const failed = results.findIndex((result, i) => result.status === 'rejected' &&
+      (wanted === null ? !matching.length : all[i].publication_id === wanted));
+    if (failed >= 0) throw (results[failed] as PromiseRejectedResult).reason;
+    return matching;
+  }
 
   function select(input: HTMLSelectElement, options: [string, string][], id: string | null) {
     input.replaceChildren(...options.map(([key, label]) => new Option(label, key)));
@@ -126,7 +205,7 @@ export function startRankings(root: HTMLElement) {
 
   /** The page title names the chosen publication, as the per-killer pages name their killer. */
   function showTitle(label: string | undefined) {
-    const title = label ?? pageTitle.heading;
+    const title = label === undefined ? pageTitle.heading : mode ? mode.leaderboardTitle(label) : label;
     if (heading) heading.textContent = title;
     document.title = title + pageTitle.document.slice(pageTitle.heading.length);
   }
@@ -203,7 +282,10 @@ export function startRankings(root: HTMLElement) {
     const ranking = document.createElement('div');
     ranking.className = 'ranking ranking--js';
     ranking.innerHTML = renderLeaderboardHtml(view, {
-      boardIntroduction: season.data.boards.map((board) => board.description),
+      boardIntroduction: mode
+        ? mode.boardIntroduction(killerOf(view))
+        : season.data.boards.map((board) => board.description),
+      competition: mode?.competition,
       season: seasonText(season.data.season),
     });
     show(ranking, view);
@@ -230,7 +312,7 @@ export function startRankings(root: HTMLElement) {
     }
     try {
       if (from === 'index') {
-        const next = await discover(url, signal);
+        const next = await shown(await discover(url, signal), pubId, signal);
         if (signal.aborted) return;
         choices = next;
       }
@@ -240,8 +322,7 @@ export function startRankings(root: HTMLElement) {
       if (!choice) {
         clear();
         select(season, [], null);
-        status.textContent = choices.length ? 'Publication unavailable. Choose another publication.' :
-          'No rankings have been published yet.';
+        status.textContent = choices.length ? 'Publication unavailable. Choose another publication.' : empty;
         return;
       }
       if (previous && previous.data.deployment_id !== choice.deployment) clear();

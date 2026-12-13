@@ -1,10 +1,11 @@
-// Registry of the per-killer leaderboards shown under /preview/leaderboards/.
+// Registry of the per-killer leaderboards rendered at build time from fixtures
+// under /preview/leaderboards/. The symmetric 1v1 pages
+// (/preview/leaderboards/1v1-symmetric/) load the ranking index in the browser
+// instead (./modes.ts), like the index-wide pages defined at the end.
 //
-// Each game mode is one publication group with an umbrella page and one page
-// per killer:
-//   - /preview/leaderboards/1v1-symmetric/ from the fixtures named
-//     ranking-snapshot-dbd-1v1-symmetric*.json, and
-//   - /preview/leaderboards/1v4-quartet/ from those named
+// Each fixture game mode is one publication group with an umbrella page and
+// one page per killer:
+//   - /preview/leaderboards/1v4-quartet/ from the fixtures named
 //     ranking-snapshot-dbd-1v4-quartet*.json, and
 //   - /preview/leaderboards/1v4-pug/ from those named
 //     ranking-snapshot-dbd-1v4-pug*.json, except the overall survivor
@@ -22,7 +23,6 @@
 
 import { fail, loadLeaderboard, type LeaderboardView, type PublicDefinition, type RankingSnapshot } from './snapshot';
 
-export const SYMMETRIC_LEADERBOARDS_PATH = '/preview/leaderboards/1v1-symmetric/';
 export const QUARTET_LEADERBOARDS_PATH = '/preview/leaderboards/1v4-quartet/';
 export const PUG_LEADERBOARDS_PATH = '/preview/leaderboards/1v4-pug/';
 /** Segment of the overall PUG survivor page; no killer may use it as a slug. */
@@ -30,10 +30,6 @@ export const PUG_SURVIVORS_OVERALL_SEGMENT = 'survivors';
 export const PUG_SURVIVORS_OVERALL_PATH = `${PUG_LEADERBOARDS_PATH}${PUG_SURVIVORS_OVERALL_SEGMENT}/`;
 
 // import.meta.glob needs literal patterns, so each group has its own call.
-const symmetricFixtures = import.meta.glob<RankingSnapshot>(
-  '../../../fixtures/ranking/ranking-snapshot-dbd-1v1-symmetric*.json',
-  { eager: true, import: 'default' },
-);
 const quartetFixtures = import.meta.glob<RankingSnapshot>(
   '../../../fixtures/ranking/ranking-snapshot-dbd-1v4-quartet*.json',
   { eager: true, import: 'default' },
@@ -119,12 +115,6 @@ function buildGroup(fixtures: Record<string, RankingSnapshot>, basePath: string,
   return { href: basePath, competition, entries, overviews: [] };
 }
 
-export const symmetricLeaderboards: PublicationGroup = buildGroup(
-  symmetricFixtures,
-  SYMMETRIC_LEADERBOARDS_PATH,
-  'ranking-snapshot-dbd-1v1-symmetric*.json',
-);
-
 export const quartetLeaderboards: PublicationGroup = buildGroup(
   quartetFixtures,
   QUARTET_LEADERBOARDS_PATH,
@@ -157,7 +147,8 @@ export const pugLeaderboards: PublicationGroup = {
 /**
  * The leaderboards loaded in the browser from the ranking index: an umbrella
  * page and one leaderboard page, which shows the publication in its
- * ?publication= query.
+ * ?publication= query. They cover every publication; ./modes.ts defines the
+ * pages of a single game mode.
  */
 export const RANKINGS_PATH = '/preview/leaderboards/';
 export const RANKING_LEADERBOARD_PATH = `${RANKINGS_PATH}leaderboard/`;

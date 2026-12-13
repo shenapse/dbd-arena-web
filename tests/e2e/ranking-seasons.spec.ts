@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { test, expect, type Page } from '@playwright/test';
 
 const umbrella = '/preview/leaderboards/';
 const preview = '/preview/leaderboards/leaderboard/';
@@ -178,4 +179,90 @@ test('an empty index shows an empty umbrella page', async ({ page }) => {
   await page.goto(umbrella);
   await expect(page.locator('#status')).toContainText('No rankings');
   await expect(page.locator('#cards .lb-card')).toHaveCount(0);
+});
+
+// The symmetric 1v1 pages read the same index but keep only the publications
+// whose current season follows the symmetric 1v1 evidence contract. The 1v4
+// quartet fixture, served as a second publication, is one they must leave out.
+const symmetricUmbrella = '/preview/leaderboards/1v1-symmetric/';
+const symmetricPreview = '/preview/leaderboards/1v1-symmetric/leaderboard/';
+
+async function addQuartetPublication(page: Page) {
+  const quartet = JSON.parse(readFileSync('fixtures/ranking/ranking-snapshot-dbd-1v4-quartet.json', 'utf8'));
+  quartet.deployment_id = 'website-preview';
+  await page.route(indexPath, async route => {
+    const index = await (await route.fetch()).json();
+    index.publications.unshift({ publication_id: quartet.publication.publication_id, label: 'Nurse quartet',
+      manifest_path: 'publications/nurse/manifest.json' });
+    await route.fulfill({ json: index });
+  });
+  await page.route('**/publications/nurse/manifest.json', route => route.fulfill({ json: {
+    manifest_version: '2.0', deployment_id: quartet.deployment_id,
+    publication_id: quartet.publication.publication_id, season: quartet.season,
+    snapshot_schema_version: quartet.schema_version, generated_at: quartet.generated_at,
+    snapshot_path: 'snapshot.json', past_seasons: [],
+  } }));
+  await page.route('**/publications/nurse/snapshot.json', route => route.fulfill({ json: quartet }));
+  return quartet.publication.publication_id as string;
+}
+
+test('the 1v1 umbrella page shows a card per killer leading to its 1v1 leaderboard and back', async ({ page }) => {
+  await page.goto(symmetricUmbrella);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('1v1 Symmetric Leaderboards');
+  const card = page.locator('#cards .lb-card');
+  await expect(card).toHaveCount(1);
+  await expect(card.getByRole('heading', { level: 2 })).toHaveText('The Wraith');
+  await expect(card.locator('.lb-card__portrait img')).toBeVisible();
+  await expect(card.locator('.lb-card__display-name')).toHaveText(['Echo', 'Echo', '月']);
+  await expect(page.locator('#status')).toBeEmpty();
+  await card.click();
+  await expect(page).toHaveURL(/\/preview\/leaderboards\/1v1-symmetric\/leaderboard\/\?publication=pub-42&season=s-3$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Wraith 1v1 Leaderboard');
+  await expect(page).toHaveTitle(/^The Wraith 1v1 Leaderboard \|/);
+  await expect(page.locator('#publications a')).toHaveText(['All', 'The Wraith']);
+  await expect(page.locator('#publications [aria-current="page"]')).toHaveText('The Wraith');
+  const board = page.locator('#standings');
+  await expect(board.locator('.ranking__meta').first()).toContainText('DbD Arena 1v1 Symmetric');
+  await expect(board).toContainText('This season’s top players in 1v1 matches with The Wraith.');
+  await expect(board.locator('.standing__display-name:visible')).toHaveText(['Echo', 'Echo', '月']);
+  await page.locator('#publications').getByRole('link', { name: 'All' }).click();
+  await expect(page).toHaveURL(new RegExp(symmetricUmbrella + '$'));
+  await page.goto(symmetricPreview);
+  await expect(page.locator('#standings')).toContainText('Autumn 2026');
+  await page.getByRole('link', { name: '← All symmetric 1v1 leaderboards' }).click();
+  await expect(page).toHaveURL(new RegExp(symmetricUmbrella + '$'));
+});
+
+test('the 1v1 pages leave out publications of other game modes', async ({ page }) => {
+  const quartet = await addQuartetPublication(page);
+  await page.goto(umbrella);
+  // Both publications load: the quartet one is left out below for its mode, not for an error.
+  await expect(page.locator('#cards .lb-card__season')).toHaveCount(2);
+  await page.goto(symmetricUmbrella);
+  await expect(page.locator('#status')).toBeEmpty();
+  await expect(page.locator('#cards .lb-card .lb-card__title')).toHaveText(['The Wraith']);
+  await page.goto(symmetricPreview);
+  await expect(page).toHaveURL(/publication=pub-42/);
+  await expect(page.locator('#publications a')).toHaveText(['All', 'The Wraith']);
+  await page.goto(symmetricPreview + '?publication=' + quartet);
+  await expect(page.locator('#status')).toContainText('Publication unavailable');
+  await expect(page.locator('#standings')).toBeEmpty();
+});
+
+test('the 1v1 pages say when no 1v1 rankings are published', async ({ page }) => {
+  await page.route(indexPath, route => route.fulfill({ json: {
+    index_version: '2.0', deployment_id: 'example', publications: [],
+  } }));
+  await page.goto(symmetricUmbrella);
+  await expect(page.locator('#status')).toHaveText('No 1v1 symmetric rankings have been published yet.');
+  await page.goto(symmetricPreview);
+  await expect(page.locator('#status')).toHaveText('No 1v1 symmetric rankings have been published yet.');
+});
+
+test('a 1v1 leaderboard that fails to load can be retried', async ({ page }) => {
+  await page.route(manifestPath, route => route.fulfill({ status: 503 }), { times: 1 });
+  await page.goto(symmetricPreview + '?publication=pub-42');
+  await expect(page.locator('#status')).toContainText('Could not load these rankings');
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(page.locator('#standings')).toContainText('Autumn 2026');
 });
