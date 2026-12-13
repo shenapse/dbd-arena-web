@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-const preview = '/preview/leaderboards/';
+const umbrella = '/preview/leaderboards/';
+const preview = '/preview/leaderboards/leaderboard/';
 const indexPath = '**/ranking-kit/examples/ranking/index.json';
 const manifestPath = '**/publications/wraith/manifest.json';
 
@@ -13,6 +14,8 @@ test('loads the kit, preserves ties, shows match history and restores the select
   const board = page.locator('#standings');
   const rows = board.locator('.standings__item:visible');
   await expect(page.locator('#publications [aria-current="page"]')).toHaveText('The Wraith · 1v1');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Wraith · 1v1');
+  await expect(page).toHaveTitle(/^The Wraith · 1v1 \|/);
   await expect(page.locator('#banner img')).toBeVisible();
   await expect(board.locator('.ranking__meta').first()).toContainText('Autumn 2026 · In progress');
   await expect(board.getByRole('heading', { name: 'Duel standings' })).toBeVisible();
@@ -102,7 +105,7 @@ test('uses opaque IDs, preserves menu order and fetches only the selected public
   });
   await page.goto(preview + '?publication=pub-42');
   await expect(page.locator('#standings')).toContainText('Autumn 2026');
-  await expect(page.locator('#publications a')).toHaveText(['<b>Sample</b>', 'The Wraith · 1v1']);
+  await expect(page.locator('#publications a')).toHaveText(['All', '<b>Sample</b>', 'The Wraith · 1v1']);
   await expect(page.locator('#publications b')).toHaveCount(0);
   expect(requests).toHaveLength(1);
   expect(requests[0]).toContain('publications/wraith/manifest.json');
@@ -133,4 +136,46 @@ test('refresh validates a replacement before displaying it', async ({ page }) =>
   await page.locator('#refresh').click();
   await expect(board.locator('.ranking__board h2')).toHaveText('<i>Updated</i>');
   await expect(board.locator('i')).toHaveCount(0);
+});
+
+test('the umbrella page shows a card per publication leading to its leaderboard and back', async ({ page }) => {
+  await page.goto(umbrella);
+  const card = page.locator('#cards .lb-card');
+  await expect(card).toHaveCount(1);
+  await expect(card.getByRole('heading', { level: 2 })).toHaveText('The Wraith · 1v1');
+  await expect(card.locator('.lb-card__season')).toHaveText('Autumn 2026');
+  await expect(card.locator('.lb-card__portrait img')).toBeVisible();
+  await expect(card.locator('.lb-card__display-name')).toHaveText(['Echo', 'Echo', '月']);
+  await expect(card.locator('.lb-card__rank')).toHaveText(['Rank 1 (tied)', 'Rank 1 (tied)', 'Rank 3']);
+  await expect(card.locator('.lb-card__count')).toHaveText('3 ranked players');
+  await card.click();
+  await expect(page).toHaveURL(/\/preview\/leaderboards\/leaderboard\/\?publication=pub-42&season=s-3$/);
+  await expect(page.locator('#standings')).toContainText('Autumn 2026');
+  await page.locator('#publications').getByRole('link', { name: 'All' }).click();
+  await expect(page).toHaveURL(new RegExp(umbrella + '$'));
+  await expect(page.locator('#cards .lb-card')).toHaveCount(1);
+  await page.goto(preview);
+  await page.getByRole('link', { name: '← All leaderboards' }).click();
+  await expect(page).toHaveURL(new RegExp(umbrella + '$'));
+});
+
+test('an umbrella card that fails to load keeps its link, and index errors can be retried', async ({ page }) => {
+  await page.route(indexPath, route => route.fulfill({ status: 503 }), { times: 1 });
+  await page.route(manifestPath, route => route.fulfill({ status: 503 }), { times: 1 });
+  await page.goto(umbrella);
+  await expect(page.locator('#status')).toContainText('Could not load the rankings');
+  await page.getByRole('button', { name: 'Retry' }).click();
+  const card = page.locator('#cards .lb-card');
+  await expect(card.locator('.lb-card__status')).toHaveText('Could not load these standings.');
+  await expect(card.getByRole('link')).toHaveAttribute('href', preview + '?publication=pub-42');
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeHidden();
+});
+
+test('an empty index shows an empty umbrella page', async ({ page }) => {
+  await page.route(indexPath, route => route.fulfill({ json: {
+    index_version: '2.0', deployment_id: 'example', publications: [],
+  } }));
+  await page.goto(umbrella);
+  await expect(page.locator('#status')).toContainText('No rankings');
+  await expect(page.locator('#cards .lb-card')).toHaveCount(0);
 });

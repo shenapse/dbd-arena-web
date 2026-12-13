@@ -154,6 +154,18 @@ export const pugLeaderboards: PublicationGroup = {
   ],
 };
 
+/**
+ * The leaderboards loaded in the browser from the ranking index: an umbrella
+ * page and one leaderboard page, which shows the publication in its
+ * ?publication= query.
+ */
+export const RANKINGS_PATH = '/preview/leaderboards/';
+export const RANKING_LEADERBOARD_PATH = `${RANKINGS_PATH}leaderboard/`;
+const SAMPLE_RANKING_INDEX = '/ranking-kit/examples/ranking/index.json';
+/** Index the browser reads: PUBLIC_RANKING_INDEX_URL, or the kit's fictional sample. */
+export const RANKING_INDEX: string = import.meta.env.PUBLIC_RANKING_INDEX_URL || SAMPLE_RANKING_INDEX;
+export const RANKING_INDEX_IS_SAMPLE = RANKING_INDEX === SAMPLE_RANKING_INDEX;
+
 /** Frontmatter shared by the unlisted preview pages (UX structure §5). */
 export const UNLISTED_PREVIEW = {
   pagefind: false,

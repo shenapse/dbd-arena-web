@@ -1,115 +1,56 @@
 ---
-// Leaderboards loaded in the browser from the ranking index: publications,
-// their current and past seasons, and the chosen season's standings (see
-// src/lib/ranking/browser.ts). Shown with the same design as the per-killer
-// fixture previews: killer banner, killer strip, then the leaderboard.
-// Unlisted (UX structure §5).
+// Umbrella page of the leaderboards loaded in the browser from the ranking
+// index: one card per publication with its current season's leaders, each
+// leading to its leaderboard page (./leaderboard.astro). Laid out like the
+// umbrella pages of the fixture previews (see src/lib/ranking/browser.ts).
+// Unlisted, like every leaderboard preview (UX structure §5): not in the
+// sidebar, not searchable, not indexed.
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Aside } from '@astrojs/starlight/components';
-import '../../../styles/killer-banner.css';
-import '../../../styles/leaderboard-switcher.css';
-import '../../../styles/ranking-leaderboard.css';
-import { bannerSources } from '../../../lib/killers/banners';
-import { UNLISTED_PREVIEW } from '../../../lib/ranking/publications';
+import '../../../styles/leaderboard-cards.css';
+import '../../../styles/ranking-seasons.css';
+import { portraitSources } from '../../../lib/killers/portraits';
+import {
+  RANKING_INDEX,
+  RANKING_INDEX_IS_SAMPLE,
+  RANKING_LEADERBOARD_PATH,
+  UNLISTED_PREVIEW,
+} from '../../../lib/ranking/publications';
 
-const fixtureIndex = '/ranking-kit/examples/ranking/index.json';
-const index = import.meta.env.PUBLIC_RANKING_INDEX_URL || fixtureIndex;
-const banners = await bannerSources();
+const portraits = await portraitSources();
 ---
-<StarlightPage frontmatter={{ title: 'Leaderboards', ...UNLISTED_PREVIEW }}>
-  <div id="rankings" data-index={index} data-banners={JSON.stringify(banners)}>
-    <div id="banner" class="killer-banner not-content" hidden>
-      <img alt="" loading="eager" />
-    </div>
-
-    <nav id="publications" class="lb-switcher not-content" aria-label="Leaderboards" hidden>
-      <ul class="lb-switcher__list"></ul>
-    </nav>
-
-    {index === fixtureIndex ? (
+<StarlightPage
+  frontmatter={{
+    title: 'Leaderboards',
+    description: 'Unlisted preview of the leaderboards published in the ranking index.',
+    ...UNLISTED_PREVIEW,
+  }}
+>
+  <div
+    id="leaderboards"
+    data-index={RANKING_INDEX}
+    data-leaderboard={RANKING_LEADERBOARD_PATH}
+    data-portraits={JSON.stringify(portraits)}
+  >
+    {RANKING_INDEX_IS_SAMPLE ? (
       <Aside type="caution" title="Fictional sample data">
-        This preview loads the sample ranking index from the publisher’s website kit.
-        Players, matches, and scores are made up. Select a player to see the matches behind their standing.
+        These previews load the sample ranking index from the publisher’s website kit.
+        Players, matches, and scores are made up.
       </Aside>
     ) : (
       <Aside title="Publisher data">
-        This preview loads the live ranking index. Select a player to see the matches behind their standing.
+        These previews load the live ranking index.
       </Aside>
     )}
 
-    <div class="season-bar not-content">
-      <label class="season-bar__season">
-        <span class="season-bar__label">Season</span>
-        <select id="season" disabled></select>
-      </label>
-      <button id="refresh" class="season-bar__refresh" type="button">Refresh</button>
-    </div>
-
     <p id="status" class="season-status not-content" role="status"></p>
-    <noscript>Enable JavaScript to load published seasons.</noscript>
-    <div id="standings"></div>
+    <button id="retry" class="season-bar__refresh season-retry" type="button" hidden>Retry</button>
+    <noscript>Enable JavaScript to load published leaderboards.</noscript>
+    <div id="cards" class="lb-cards not-content"></div>
   </div>
 </StarlightPage>
 
 <script>
-  import { startRankings } from '../../../lib/ranking/browser';
-  startRankings(document.querySelector<HTMLElement>('#rankings')!);
+  import { startLeaderboardCards } from '../../../lib/ranking/browser';
+  startLeaderboardCards(document.querySelector<HTMLElement>('#leaderboards')!);
 </script>
-
-<style>
-  /* Season menu and refresh, styled like the leaderboard's player search. */
-  .season-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.75rem;
-    margin-block: 1.5rem 0;
-  }
-  .season-bar__season {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-size: var(--sl-text-sm);
-    color: var(--sl-color-gray-2);
-  }
-  .season-bar__label {
-    font-weight: 600;
-  }
-  .season-bar select,
-  .season-bar__refresh {
-    padding: 0.4rem 0.7rem;
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: 0.375rem;
-    background: var(--sl-color-black);
-    color: var(--sl-color-white);
-    font: inherit;
-    font-size: var(--sl-text-sm);
-  }
-  .season-bar select {
-    min-width: 12rem;
-    max-width: 100%;
-  }
-  .season-bar__refresh {
-    cursor: pointer;
-    color: var(--sl-color-text-accent);
-  }
-  .season-bar__refresh:hover:not(:disabled) {
-    border-color: var(--sl-color-gray-3);
-  }
-  .season-bar :is(select, button):focus-visible {
-    outline: 2px solid var(--sl-color-accent);
-    outline-offset: 1px;
-  }
-  .season-bar :is(select, button):disabled {
-    opacity: 0.55;
-    cursor: default;
-  }
-  .season-status:not(:empty) {
-    margin-block: 1rem 0;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: 0.5rem;
-    color: var(--sl-color-gray-2);
-    font-size: var(--sl-text-sm);
-  }
-</style>

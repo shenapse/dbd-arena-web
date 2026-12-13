@@ -1,10 +1,18 @@
-// The index-driven leaderboard page (src/pages/preview/leaderboards/index.astro):
-// discovers publications and seasons from the ranking index, loads the chosen
-// snapshot and shows it with the same design as the build-time previews
-// (leaderboard-html.ts, standings-dom.ts, the killer banner and the killer
-// switcher strip).
+// The index-driven leaderboard pages, laid out like the build-time previews
+// of each game mode: an umbrella page and one page per leaderboard.
+//   - startLeaderboardCards() runs the umbrella page
+//     (src/pages/preview/leaderboards/index.astro): one card per publication
+//     in the ranking index, showing its current season's leaders
+//     (cards-html.ts).
+//   - startRankings() runs the leaderboard page
+//     (src/pages/preview/leaderboards/leaderboard.astro): discovers the
+//     chosen publication's seasons, loads the chosen snapshot and shows it with
+//     the killer banner, the killer switcher strip (led by the "All" pill back
+//     to the umbrella page) and the leaderboard (leaderboard-html.ts,
+//     standings-dom.ts).
 import { normalize } from '../balancing/normalize';
 import type { BannerSource } from '../killers/banners';
+import { renderCardHtml, type CardImage } from './cards-html';
 import { discover, loadSeason, seasons, type Choice, type SeasonChoice, type SeasonView } from './discovery';
 import { renderLeaderboardHtml } from './leaderboard-html';
 import { formatDate, loadLeaderboard, type LeaderboardView } from './snapshot';
@@ -15,9 +23,84 @@ function seasonText({ label, ends_at }: SeasonView['data']['season']) {
   return `${label} · ${ends_at === null ? 'In progress' : 'Ended ' + formatDate(ends_at)}`;
 }
 
+/** Art keyed by normalize() of killer names, for the killer a publication's scope names. */
+function artFor<T>(art: Record<string, T>, view: LeaderboardView | undefined): T | undefined {
+  const labels = view?.snapshot.publication.scope.map(({ value }) => value.label) ?? [];
+  return labels.map((label) => art[normalize(label)] ?? art[normalize('The ' + label)]).find(Boolean);
+}
+
+/** The leaderboard page of a publication, relative to the umbrella page. */
+function leaderboardHref(base: string, publicationId: string) {
+  return base + '?' + new URLSearchParams({ publication: publicationId });
+}
+
+/**
+ * The umbrella page: a card per publication, in index order, each linking to
+ * its leaderboard page. Cards appear as soon as the index is read and fill in
+ * as each publication's current season loads; one that fails keeps its link.
+ */
+export function startLeaderboardCards(root: HTMLElement) {
+  const url = new URL(root.dataset.index!, location.href);
+  const base = root.dataset.leaderboard!;
+  const portraits: Record<string, CardImage> = JSON.parse(root.dataset.portraits ?? '{}');
+  const cards = root.querySelector<HTMLElement>('#cards')!;
+  const status = root.querySelector<HTMLElement>('#status')!;
+  const retry = root.querySelector<HTMLButtonElement>('#retry')!;
+  let pending: AbortController | undefined;
+
+  function card(choice: Choice, id: string, view: LeaderboardView | { status: string }) {
+    const portrait = 'snapshot' in view ? artFor(portraits, view) : undefined;
+    const template = document.createElement('template');
+    template.innerHTML = renderCardHtml({
+      id, label: choice.label, href: leaderboardHref(base, choice.publication_id), portrait, view,
+    });
+    return template.content.firstElementChild!;
+  }
+
+  async function fill(choice: Choice, id: string, slot: Element, signal: AbortSignal) {
+    try {
+      const [current] = await seasons(choice, signal);
+      const season = await loadSeason(choice, current, signal);
+      if (!signal.aborted) slot.replaceWith(card(choice, id, loadLeaderboard(season.data)));
+    } catch (error) {
+      if (signal.aborted) return;
+      console.warn('Ranking request failed', error);
+      slot.replaceWith(card(choice, id, { status: 'Could not load these standings.' }));
+    }
+  }
+
+  async function update() {
+    pending?.abort();
+    pending = new AbortController();
+    const { signal } = pending;
+    retry.hidden = true;
+    status.textContent = 'Loading rankings…';
+    cards.replaceChildren();
+    try {
+      const choices = await discover(url, signal);
+      if (signal.aborted) return;
+      status.textContent = choices.length ? '' : 'No rankings have been published yet.';
+      const slots = choices.map((choice, i) => card(choice, 'publication-' + i, { status: 'Loading…' }));
+      cards.replaceChildren(...slots);
+      await Promise.all(choices.map((choice, i) => fill(choice, 'publication-' + i, slots[i], signal)));
+    } catch (error) {
+      if (signal.aborted) return;
+      console.warn('Ranking request failed', error);
+      status.textContent = 'Could not load the rankings. Please retry.';
+      retry.hidden = false;
+    }
+  }
+
+  retry.onclick = () => void update();
+  void update();
+}
+
 export function startRankings(root: HTMLElement) {
   const url = new URL(root.dataset.index!, location.href);
+  const umbrella = root.dataset.umbrella!;
   const banners: Record<string, BannerSource> = JSON.parse(root.dataset.banners ?? '{}');
+  const heading = document.getElementById('_top');
+  const pageTitle = { heading: heading?.textContent ?? '', document: document.title };
   const publications = root.querySelector<HTMLElement>('#publications')!;
   const season = root.querySelector<HTMLSelectElement>('#season')!;
   const status = root.querySelector<HTMLElement>('#status')!;
@@ -41,28 +124,44 @@ export function startRankings(root: HTMLElement) {
     }
   }
 
-  /** The killer strip: one pill per publication, the chosen one marked. */
+  /** The page title names the chosen publication, as the per-killer pages name their killer. */
+  function showTitle(label: string | undefined) {
+    const title = label ?? pageTitle.heading;
+    if (heading) heading.textContent = title;
+    document.title = title + pageTitle.document.slice(pageTitle.heading.length);
+  }
+
+  /**
+   * The killer strip: "All" back to the umbrella page, then one pill per
+   * publication, the chosen one marked.
+   */
   function showPublications(id: string | undefined) {
     current = id;
-    const list = publications.querySelector('ul')!;
-    list.replaceChildren(...choices.map(({ publication_id, label }) => {
+    const pill = (label: string, href: string) => {
       const item = document.createElement('li');
-      const pill = document.createElement('a');
-      pill.className = 'lb-switcher__pill';
-      pill.href = '?' + new URLSearchParams({ publication: publication_id });
-      pill.textContent = label;
-      pill.dataset.publication = publication_id;
-      if (publication_id === id) pill.setAttribute('aria-current', 'page');
-      item.append(pill);
+      const link = document.createElement('a');
+      link.className = 'lb-switcher__pill';
+      link.href = href;
+      link.textContent = label;
+      item.append(link);
+      return { item, link };
+    };
+    const all = pill('All', umbrella);
+    all.item.className = 'lb-switcher__all lb-switcher__all--last';
+    const list = publications.querySelector('ul')!;
+    list.replaceChildren(all.item, ...choices.map(({ publication_id, label }) => {
+      const { item, link } = pill(label, leaderboardHref('', publication_id));
+      link.dataset.publication = publication_id;
+      if (publication_id === id) link.setAttribute('aria-current', 'page');
       return item;
     }));
     publications.hidden = !choices.length;
+    showTitle(choices.find((p) => p.publication_id === id)?.label);
   }
 
   /** Banner of the killer the publication's scope names, if there is art for it. */
   function showBanner(view: LeaderboardView | undefined) {
-    const labels = view?.snapshot.publication.scope.map(({ value }) => value.label) ?? [];
-    const source = labels.map((label) => banners[normalize(label)] ?? banners[normalize('The ' + label)]).find(Boolean);
+    const source = artFor(banners, view);
     banner.hidden = !source;
     if (!source || bannerImage.getAttribute('src') === source.src) return;
     bannerImage.srcset = source.srcset;
