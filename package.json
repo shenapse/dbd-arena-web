@@ -7,6 +7,8 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
+    "ranking:sync": "python3 -B scripts/sync_ranking_kit.py",
+    "ranking:check": "python3 -B scripts/sync_ranking_kit.py --check",
     "sheet": "scripts/dbd-sheet.sh",
     "generate:perks": "scripts/dbd-sheet.sh perks",
     "generate:addons": "scripts/dbd-sheet.sh addons",

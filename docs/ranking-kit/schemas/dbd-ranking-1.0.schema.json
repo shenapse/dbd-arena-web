@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DBD ranking - public extension 1.0",
+  "description": "Effective whole-snapshot extension for envelope 2.0. Field meaning is defined in ranking-extension-dbd-1.0.md. Match-count equality, minimum satisfaction, identity rules, and policy truth require whole-snapshot or publisher checks. Match facts are validated separately against public_facts_schema.",
+  "$ref": "ranking-snapshot-2.0.schema.json",
+  "required": ["extension_schema"],
+  "properties": {
+    "extension_schema": {
+      "properties": {
+        "schema_id": { "const": "dbd-ranking" },
+        "schema_version": { "const": "1.0" }
+      }
+    },
+    "boards": {
+      "items": {
+        "required": ["eligibility"],
+        "properties": {
+          "eligibility": { "$ref": "#/$defs/DbdEligibilityRequirements" },
+          "rows": { "items": { "$ref": "#/$defs/DbdRankingRow" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "DbdEligibilityRequirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rating", "minimum_rating_value", "minimum_eligible_match_count", "description"],
+      "properties": {
+        "rating": { "$ref": "ranking-snapshot-2.0.schema.json#/$defs/PublicDefinition" },
+        "minimum_rating_value": {
+          "description": "Inclusive entry-rating policy threshold, not any profile's rating.",
+          "type": "number"
+        },
+        "minimum_eligible_match_count": { "$ref": "ranking-snapshot-2.0.schema.json#/$defs/Count" },
+        "description": { "$ref": "ranking-snapshot-2.0.schema.json#/$defs/PublicText" }
+      }
+    },
+    "DbdRankingRow": {
+      "$ref": "ranking-snapshot-2.0.schema.json#/$defs/RankingRow",
+      "required": ["eligible_match_count"],
+      "properties": {
+        "eligible_match_count": {
+          "$ref": "ranking-snapshot-2.0.schema.json#/$defs/Count",
+          "description": "Included current-season matches against calculation-time eligible units. Equals included_match_ids length and meets the board minimum."
+        }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

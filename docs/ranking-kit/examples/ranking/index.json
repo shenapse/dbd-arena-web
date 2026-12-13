@@ -1,0 +1,11 @@
+{
+  "index_version": "2.0",
+  "deployment_id": "website-preview",
+  "publications": [
+    {
+      "publication_id": "pub-42",
+      "label": "The Wraith · 1v1",
+      "manifest_path": "publications/wraith/manifest.json"
+    }
+  ]
+}
