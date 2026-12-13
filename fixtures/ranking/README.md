@@ -5,8 +5,13 @@ and regression tests independently of kit updates. For the current publisher
 handoff, start with the [integration guide](../../docs/ranking-kit/ranking-website-integration.md).
 
 Run `npm run dev` and open a preview under `/preview/leaderboards/` using
-`1v1-symmetric/`, `1v4-quartet/` or `1v4-pug/`. The preview registry selects
-fixtures by filename.
+`1v4-quartet/` or `1v4-pug/`. The preview registry selects fixtures by
+filename. The `1v1-symmetric/` previews load the ranking index instead. They
+render a 1v1 snapshot only as fictional sample standings: while a symmetric
+1v1 season is in progress and no player is eligible yet, the pages show the
+rows, profiles and matches of `ranking-snapshot-dbd-1v1-symmetric-<scope value ID>.json`,
+marked as a sample (`src/lib/ranking/samples.ts`). A sample must match the
+publication's killer scope, boards, result metrics and seats, and needs rows.
 
 The four 1v1 snapshots use envelope 1.1. The three 1v4 snapshots use envelope
 2.0 and the [DBD ranking extension](../../docs/ranking-kit/ranking-extension-dbd-1.0.md).
@@ -15,10 +20,13 @@ PUG schema paths. The loader reads fixture data directly.
 
 ## Symmetric 1v1
 
-[ranking-snapshot-dbd-1v1-symmetric.json](ranking-snapshot-dbd-1v1-symmetric.json)
+[ranking-snapshot-dbd-1v1-symmetric-trapper.json](ranking-snapshot-dbd-1v1-symmetric-trapper.json)
 is a fictional fixture for reviewing a rendered leaderboard, player details,
 and match evidence. It contains one Trapper board, six players, and twelve duels.
 Load the JSON directly; the website needs no private catalogs or generator data.
+It is also the Trapper sample for the live 1v1 pages. The Wraith and Doctor
+snapshots serve as samples for their killers. The Nightmare snapshot has no
+rows, so it never replaces an empty board.
 
 See the [1v1 evidence guide](../../docs/ranking-kit/ranking-evidence-dbd-1v1-symmetric.md).
 Scores are hand-authored, not model output. The entry

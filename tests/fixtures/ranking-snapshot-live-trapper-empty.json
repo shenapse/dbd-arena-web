@@ -1,0 +1,106 @@
+{
+  "schema_version": "3.0",
+  "extension_schema": {
+    "schema_id": "dbd-ranking",
+    "schema_version": "1.1",
+    "schema_path": "../../../../docs/schemas/dbd-ranking-1.1.schema.json",
+    "documentation_path": "../../../../docs/ranking-extension-dbd-1.0.md",
+    "description": "DBD ranking eligibility requirements and included eligible-match counts."
+  },
+  "deployment_id": "dbd",
+  "generated_at": "2026-12-13T18:32:40+00:00",
+  "publication": {
+    "publication_id": "dbd-1v1-symmetric-trapper",
+    "label": "The Trapper · 1v1 Rankings",
+    "description": "Rankings for Dead by Daylight symmetric 1v1 duels. All included duels use The Trapper.",
+    "competition": {
+      "id": "dbd-1v1-symmetric",
+      "label": "Dead by Daylight · Symmetric 1v1",
+      "description": "Two players use the same killer character and each plays both killer and survivor. Each round goes to the player with the longer chase; the first to win two rounds wins the duel."
+    },
+    "scope": [
+      {
+        "category": {
+          "id": "killer",
+          "label": "Killer",
+          "description": "Killer character used by both players in every included duel."
+        },
+        "value": {
+          "id": "trapper",
+          "label": "The Trapper",
+          "description": "Both players use The Trapper when playing killer."
+        }
+      }
+    ]
+  },
+  "season": {
+    "season_id": "s-d38dec703c1a5f991584",
+    "label": "Season 0",
+    "starts_at": "2026-11-28T05:44:21.605116+00:00",
+    "ends_at": null
+  },
+  "methodology_description": "Ranking scores describe current-season competitive performance among players eligible when this snapshot is generated. Entry ratings determine eligibility and do not directly contribute to ranking scores. Scores are estimated jointly from all included duels, so the order in which duels were played does not matter, and they are pulled toward the average for players with few duels. All encounters between the same unordered pair of players share a total calculation weight capped at 1 (one ordinary match has weight 1), divided equally among their encounters regardless of seat. Every encounter remains in match totals and evidence.",
+  "boards": [
+    {
+      "board_id": "dbd-1v1-symmetric-trapper-players",
+      "label": "Player rankings",
+      "description": "Eligible players competing in symmetric 1v1 duels with The Trapper this season.",
+      "score_definition": {
+        "label": "Ranking score",
+        "description": "Integer points from a Bradley-Terry model of this season's included duels. A player with no evidence either way sits near 1500; a gap of 400 points means the higher-scored player is expected to win about ten times as often. Higher scores rank ahead within this board, and equal scores share a rank. Points are not a win percentage or an entry rating. Compare scores only within this snapshot; no comparison across killers, seasons, or refreshes is supported."
+      },
+      "eligibility": {
+        "rating": {
+          "id": "trapper-entry-rating",
+          "label": "The Trapper entry rating",
+          "description": "Entry rating specific to The Trapper in symmetric 1v1. It is shown in points, and a player who has not played yet starts at 100. Higher values indicate stronger performance. Individual entry ratings are not published."
+        },
+        "minimum_rating_value": 100,
+        "minimum_eligible_match_count": 3,
+        "description": "At generation time, players need a Trapper entry rating of at least 100 points and at least 3 current-season duels against players in the calculation-time eligible pool. Repeat encounters count toward participation. Eligibility is reevaluated on every refresh, even without new matches."
+      },
+      "rows": []
+    }
+  ],
+  "profiles": [],
+  "result_metrics": [
+    {
+      "id": "wins",
+      "label": "Wins",
+      "description": "Included duels where this player occupied the winning seat."
+    },
+    {
+      "id": "losses",
+      "label": "Losses",
+      "description": "Included duels where this player occupied the other seat. Every duel has one winner and one loser."
+    }
+  ],
+  "public_outcomes": [
+    {
+      "id": "decided",
+      "label": "Decided",
+      "description": "The best-of-three duel was decided. public_facts.winner_side_id identifies the winning seat and its player."
+    }
+  ],
+  "side_definitions": [
+    {
+      "id": "seat-1",
+      "label": "Player 1",
+      "description": "First neutral seat in this duel. It implies no advantage or role order and does not follow a player across matches."
+    },
+    {
+      "id": "seat-2",
+      "label": "Player 2",
+      "description": "Second neutral seat in this duel. It implies no advantage or role order and does not follow a player across matches."
+    }
+  ],
+  "role_definitions": [],
+  "public_facts_schema": {
+    "schema_id": "dbd-1v1-symmetric",
+    "schema_version": "1.0",
+    "schema_path": "../../../../docs/schemas/dbd-1v1-symmetric-1.0.schema.json",
+    "documentation_path": "../../../../docs/ranking-evidence-dbd-1v1-symmetric.md",
+    "description": "Winning seat and rounds won by each seat in a best-of-three symmetric 1v1 duel. The killer character is supplied by the publication scope."
+  },
+  "included_matches": []
+}

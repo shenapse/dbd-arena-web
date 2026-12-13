@@ -1,27 +1,20 @@
 ---
-// Umbrella page for the symmetric 1v1 leaderboards: one card per killer that
-// has a published snapshot. Unlisted, like every leaderboard preview (UX
-// structure §5): not in the sidebar, not searchable, not indexed.
+// Umbrella page for the symmetric 1v1 leaderboards in the ranking index: one
+// card per killer whose publication follows the symmetric 1v1 evidence
+// contract, each leading to ./leaderboard.astro. Unlisted, like every
+// leaderboard preview (UX structure §5): not in the sidebar, not searchable,
+// not indexed.
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { Aside } from '@astrojs/starlight/components';
-import LeaderboardCards from '@components/LeaderboardCards.astro';
-import { UNLISTED_PREVIEW, symmetricLeaderboards } from '../../../../lib/ranking/publications';
-
-const { entries } = symmetricLeaderboards;
+import IndexLeaderboardCards from '@components/IndexLeaderboardCards.astro';
+import { SYMMETRIC_MODE } from '../../../../lib/ranking/modes';
+import { UNLISTED_PREVIEW } from '../../../../lib/ranking/publications';
 ---
-
 <StarlightPage
   frontmatter={{
-    title: '1v1 Symmetric Leaderboards',
-    description: 'Unlisted preview of the per-killer symmetric 1v1 leaderboards, rendered from fictional sample snapshots.',
+    title: SYMMETRIC_MODE.title,
+    description: 'Unlisted preview of the per-killer symmetric 1v1 leaderboards published in the ranking index.',
     ...UNLISTED_PREVIEW,
   }}
 >
-  <Aside type="caution" title="Fictional sample data">
-    These previews render the sample ranking snapshots in <code>fixtures/ranking/</code>.
-    Players, matches, and scores are made up, and the scores were written by hand
-    rather than calculated.
-  </Aside>
-
-  <LeaderboardCards entries={entries} />
+  <IndexLeaderboardCards leaderboard={SYMMETRIC_MODE.leaderboardPath} mode={SYMMETRIC_MODE} />
 </StarlightPage>

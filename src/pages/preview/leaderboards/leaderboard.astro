@@ -1,0 +1,12 @@
+---
+// One leaderboard from the ranking index, at
+// /preview/leaderboards/leaderboard/?publication=<publication ID>. Its killer
+// strip offers every publication and leads back to ./index.astro. Unlisted
+// (UX structure §5).
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import IndexLeaderboard from '@components/IndexLeaderboard.astro';
+import { RANKINGS_PATH, UNLISTED_PREVIEW } from '../../../lib/ranking/publications';
+---
+<StarlightPage frontmatter={{ title: 'Leaderboard', ...UNLISTED_PREVIEW }}>
+  <IndexLeaderboard umbrella={RANKINGS_PATH} backLabel="← All leaderboards" />
+</StarlightPage>

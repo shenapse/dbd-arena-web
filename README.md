@@ -15,10 +15,23 @@ covers those modes and the website has migrated.
 ## Preview published seasons
 
 Run `npm run dev` and open [/preview/leaderboards/](http://localhost:4321/preview/leaderboards/).
-This unlisted page uses JavaScript. It defaults to the fictional Wraith publication
-served from `/ranking-kit/examples/ranking/index.json`. Select a season and copy
-the address to share the selection. The older per-mode preview URLs still use
-the website fixtures.
+These unlisted pages use JavaScript. They default to the fictional Wraith publication
+served from `/ranking-kit/examples/ranking/index.json`. Like the per-mode previews,
+the umbrella page shows one card per publication with its current leaders, and
+each card leads to that publication's leaderboard page at
+`/preview/leaderboards/leaderboard/?publication=<ID>`. Select a season there and
+copy the address to share the selection.
+
+[/preview/leaderboards/1v1-symmetric/](http://localhost:4321/preview/leaderboards/1v1-symmetric/)
+shows the same index limited to symmetric 1v1 publications, one card per
+killer, with leaderboard pages at
+`/preview/leaderboards/1v1-symmetric/leaderboard/?publication=<ID>`. To tell
+a publication's game mode, these pages load every publication's current
+snapshot. While a symmetric 1v1 season is in progress and no player is
+eligible yet, as for The Trapper in the live index today, the card and the
+leaderboard show fictional sample standings from the
+[website fixtures](fixtures/ranking/), marked as a sample. The first eligible
+player replaces them. The 1v4 preview URLs still use the website fixtures.
 
 Set `PUBLIC_RANKING_INDEX_URL` before starting Astro or building the site.
 
@@ -31,7 +44,7 @@ Set `PUBLIC_RANKING_INDEX_URL` before starting Astro or building the site.
 The browser follows index 2.0 and manifest 2.0 paths, then checks the selected
 snapshot against the bundled schemas and manifest. It supports snapshots 1.0,
 1.1, 2.0 and 3.0. Unknown extensions and evidence formats retain base standings.
-When visible, the page rechecks the index and manifest every five minutes and
+When visible, the leaderboard page rechecks the index and manifest every five minutes and
 on return to the tab. A failed refresh keeps the selected season’s last valid
 standings and timestamp visible.
 

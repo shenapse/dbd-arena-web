@@ -1,0 +1,82 @@
+---
+// Body of a leaderboard page loaded in the browser from the ranking index, for
+// the publication in its ?publication= query: the publication's current and
+// past seasons, and the chosen season's standings (see
+// src/lib/ranking/browser.ts). Laid out like the per-killer fixture previews:
+// killer banner, killer strip led by "All", the leaderboard, then the link
+// back to the umbrella page (IndexLeaderboardCards.astro). With a mode, only
+// that game mode's publications are offered and the mode supplies the page
+// copy (src/lib/ranking/modes.ts). #sample-notice is shown while the standings
+// are fictional samples for a season nobody qualifies for yet
+// (src/lib/ranking/samples.ts).
+import { Aside } from '@astrojs/starlight/components';
+import '../styles/killer-banner.css';
+import '../styles/leaderboard-switcher.css';
+import '../styles/ranking-leaderboard.css';
+import '../styles/ranking-seasons.css';
+import { bannerSources } from '../lib/killers/banners';
+import type { RankingMode } from '../lib/ranking/modes';
+import { RANKING_INDEX, RANKING_INDEX_IS_SAMPLE } from '../lib/ranking/publications';
+
+interface Props {
+  /** Umbrella page the "All" pill and the closing link lead to. */
+  umbrella: string;
+  backLabel: string;
+  mode?: RankingMode;
+}
+
+const { umbrella, backLabel, mode } = Astro.props;
+const banners = await bannerSources();
+---
+<div
+  id="rankings"
+  data-index={RANKING_INDEX}
+  data-umbrella={umbrella}
+  data-mode={mode?.format}
+  data-banners={JSON.stringify(banners)}
+>
+  <div id="banner" class="killer-banner not-content" hidden>
+    <img alt="" loading="eager" />
+  </div>
+
+  <nav id="publications" class="lb-switcher not-content" aria-label="Leaderboards" hidden>
+    <ul class="lb-switcher__list"></ul>
+  </nav>
+
+  {RANKING_INDEX_IS_SAMPLE ? (
+    <Aside type="caution" title="Fictional sample data">
+      This preview loads the sample ranking index from the publisher’s website kit.
+      Players, matches, and scores are made up. Select a player to see the matches behind their standing.
+    </Aside>
+  ) : (
+    <Aside title="Publisher data">
+      This preview loads the live ranking index. Select a player to see the matches behind their standing.
+    </Aside>
+  )}
+
+  <div id="sample-notice" hidden>
+    <Aside type="caution" title="Fictional sample standings">
+      No player meets this season’s eligibility requirements yet. Until one does, the players,
+      matches, and scores below are made up to show how the leaderboard will look.
+    </Aside>
+  </div>
+
+  <div class="season-bar not-content">
+    <label class="season-bar__season">
+      <span class="season-bar__label">Season</span>
+      <select id="season" disabled></select>
+    </label>
+    <button id="refresh" class="season-bar__refresh" type="button">Refresh</button>
+  </div>
+
+  <p id="status" class="season-status not-content" role="status"></p>
+  <noscript>Enable JavaScript to load published seasons.</noscript>
+  <div id="standings"></div>
+</div>
+
+<p><a href={umbrella}>{backLabel}</a></p>
+
+<script>
+  import { startRankings } from '../lib/ranking/browser';
+  startRankings(document.querySelector<HTMLElement>('#rankings')!);
+</script>

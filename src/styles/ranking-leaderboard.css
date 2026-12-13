@@ -1,0 +1,548 @@
+/* Leaderboard design, shared by RankingLeaderboard.astro (build-time
+   previews) and the index-driven leaderboard page, whose markup comes from
+   src/lib/ranking/leaderboard-html.ts. Every rule is nested under .ranking so
+   the generic class names (.num, .pager, .result) stay inside a leaderboard. */
+.ranking {
+  .ranking__meta {
+    margin-top: 1rem;
+  }
+
+  .ranking__info {
+    margin: 1rem 0;
+    padding: 0.9rem 1rem;
+    background: var(--sl-color-gray-6);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+  }
+  .ranking__info .ranking__info-title {
+    margin: 0;
+    font-size: 1rem;
+  }
+  .ranking__info p {
+    margin: 0.25rem 0 0;
+    color: var(--sl-color-gray-3);
+    font-size: 0.9rem;
+  }
+  .ranking__info .ranking__meta {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  /* ---- Standings ---- */
+  .board-standings {
+    margin-top: 1.25rem;
+    container: board-standings / inline-size;
+  }
+  .standings {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    font-size: var(--sl-text-sm);
+  }
+  .standings__head,
+  .standing__summary {
+    display: grid;
+    grid-template-columns: var(--standings-columns);
+    gap: 0.25rem;
+    align-items: center;
+    padding: 0.6rem 0.9rem;
+  }
+  .standings__head {
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .standings__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .standings__item {
+    border-top: 1px solid var(--sl-color-gray-5);
+  }
+  .standings__item:target .standing__summary {
+    box-shadow: inset 3px 0 0 var(--sl-color-accent);
+  }
+  /* Focused after a page change so keyboard users continue from the first row. */
+  .standings__list:focus {
+    outline: none;
+  }
+  /* Until the script has paged a board, keep rows past its first page out of
+     the first paint. Without JavaScript the class is never set. */
+  .ranking--js .board-standings:not([data-ready]) .standings__item[data-overflow] {
+    display: none;
+  }
+
+  /* ---- Search and pager ---- */
+  .standings-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.75rem;
+    font-size: var(--sl-text-sm);
+  }
+  .standings-search input {
+    width: min(16rem, 100%);
+    padding: 0.4rem 0.7rem;
+    font: inherit;
+    color: var(--sl-color-white);
+    background: var(--sl-color-black);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.375rem;
+  }
+  .standings-search input::placeholder {
+    color: var(--sl-color-gray-3);
+  }
+  .standings-search input:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: -1px;
+    border-color: transparent;
+  }
+  .standings-status {
+    margin: 0;
+    color: var(--sl-color-gray-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.75rem;
+    font-size: var(--sl-text-sm);
+  }
+  .standings-tools[hidden],
+  .pager[hidden] {
+    display: none;
+  }
+  .pager__pages {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pager button {
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding: 0 0.6rem;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-color-gray-2);
+    background: transparent;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.375rem;
+    cursor: pointer;
+  }
+  .pager button:hover:not(:disabled) {
+    color: var(--sl-color-white);
+    background: var(--sl-color-gray-6);
+  }
+  .pager button:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 1px;
+  }
+  .pager button[aria-current='page'] {
+    color: var(--sl-color-black);
+    background: var(--sl-color-text-accent);
+    border-color: var(--sl-color-text-accent);
+    font-weight: 700;
+    cursor: default;
+  }
+  .pager button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .pager__step {
+    white-space: nowrap;
+  }
+  .pager .pager__gap {
+    align-self: center;
+    min-width: 1.25rem;
+    text-align: center;
+    color: var(--sl-color-gray-3);
+  }
+  .pager__compact {
+    display: none;
+    padding: 0 0.75rem;
+    color: var(--sl-color-gray-2);
+    font-variant-numeric: tabular-nums;
+  }
+  /* Narrow boards: Prev · "Page 2 of 13" · Next instead of numbered buttons. */
+  @container board-standings (max-width: 30rem) {
+    .pager__pages {
+      display: none;
+    }
+    .pager__compact {
+      display: inline;
+    }
+    .standings-search,
+    .standings-search input {
+      width: 100%;
+    }
+  }
+  .num {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .standings__head > span {
+    white-space: nowrap;
+  }
+  .standings--1v4 .standings__head {
+    align-items: end;
+  }
+  .standings--1v4 .standings__head > span {
+    white-space: normal;
+  }
+  /* Matches and wins get a column each on wide boards and share one on
+     narrow boards (see the container query at the end). */
+  .stat--merged,
+  .head--narrow {
+    display: none;
+  }
+  .stat__unit {
+    color: var(--sl-color-gray-3);
+    font-size: 0.85em;
+  }
+
+  .standing__summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  .standing__summary::-webkit-details-marker {
+    display: none;
+  }
+  .standing__summary:hover {
+    background: var(--sl-color-gray-6);
+  }
+  .standing__summary:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: -2px;
+  }
+  .standing__rank {
+    font-weight: 700;
+    font-size: var(--sl-text-base);
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-color-white);
+  }
+  .standing__name {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+  }
+  .standing__display-name {
+    font-weight: 600;
+    color: var(--sl-color-white);
+    overflow-wrap: anywhere;
+  }
+  .standing__score {
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+  .standing__marker::before {
+    content: '▸';
+    display: inline-block;
+    color: var(--sl-color-gray-3);
+    transition: transform 0.15s ease;
+  }
+  .standing[open] .standing__marker::before {
+    transform: rotate(90deg);
+  }
+  .standing[open] .standing__summary {
+    background: var(--sl-color-gray-6);
+  }
+
+  /* Cell labels are for screen readers only; the header row names the columns
+     on screen (it is aria-hidden, so the labels are what screen readers hear). */
+  .cell-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .profile-id {
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.25rem;
+    padding: 0 0.3rem;
+    margin-inline-start: 0.35rem;
+    white-space: nowrap;
+  }
+  .standing__name .profile-id {
+    margin-inline-start: 0;
+  }
+
+  /* ---- Included matches ---- */
+  /* The open row's detail sits in a recessed panel so its table reads apart
+     from the standings rows around it (page background) and from its own
+     highlighted summary (gray-6): darker than the page on the dark theme,
+     a faint gray on the light one. */
+  .standings {
+    --standing-detail-bg: hsl(224, 14%, 5.5%);
+    --standing-detail-rule: var(--sl-color-gray-6);
+    --standing-detail-shade: rgb(0 0 0 / 0.5);
+  }
+  [data-theme='light'] & .standings {
+    --standing-detail-bg: hsl(224, 26%, 96%);
+    --standing-detail-rule: var(--sl-color-gray-5);
+    --standing-detail-shade: rgb(0 0 0 / 0.12);
+  }
+  .standing__detail {
+    padding: 0.75rem 0.9rem 1rem;
+    border-top: 1px dashed var(--sl-color-gray-5);
+    background: var(--standing-detail-bg);
+    box-shadow: inset 0 2px 4px -2px var(--standing-detail-shade);
+  }
+  .standing__detail-title {
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+    color: var(--sl-color-gray-2);
+  }
+  .standing__members {
+    margin: -0.25rem 0 0.5rem;
+    color: var(--sl-color-gray-2);
+  }
+  .standing__members-label {
+    margin-inline-end: 0.5rem;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sl-color-gray-3);
+  }
+  .standing__table-wrap {
+    overflow-x: auto;
+  }
+  .standing__matches {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .standing__matches th,
+  .standing__matches td {
+    padding: 0.4rem 0.6rem;
+    text-align: start;
+    border-bottom: 1px solid var(--standing-detail-rule);
+    white-space: nowrap;
+  }
+  .standing__matches th {
+    /* Headers wrap ("Gens / completed") so the wider PUG rows keep every column in view. */
+    white-space: normal;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    color: var(--sl-color-gray-3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .standing__matches .num {
+    text-align: center;
+  }
+  .standing__matches td.match-opponent,
+  .standing__matches td.match-teammates {
+    white-space: normal;
+  }
+  .standing__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: -0.25rem 0 0.5rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .legend-swatch {
+    display: inline-block;
+    width: 1.1rem;
+    height: 0.8rem;
+    padding: 0;
+  }
+  .of-total {
+    color: var(--sl-color-gray-3);
+    font-size: 0.85em;
+  }
+  .match-date {
+    font-variant-numeric: tabular-nums;
+  }
+  .match-date--unknown {
+    color: var(--sl-color-gray-3);
+  }
+  .standing__matches a {
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+  }
+  .encounter {
+    margin-inline-start: 0.5rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    white-space: nowrap;
+  }
+  .result {
+    display: inline-flex;
+    gap: 0.3rem;
+    align-items: baseline;
+    font-weight: 600;
+  }
+  .result--won {
+    color: var(--status-active);
+  }
+  /* The shared green is tuned for dark backgrounds; darken it for contrast on white. */
+  [data-theme='light'] & .result--won {
+    color: #1f7a45;
+  }
+  .rounds {
+    margin-inline-start: 0.5rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-color-white);
+  }
+  .result--lost {
+    color: var(--sl-color-gray-3);
+  }
+  .result--draw {
+    color: var(--sl-color-gray-2);
+  }
+
+  /* ---- Narrow screens: one compact row per player ---- */
+  /* Narrow page: the shared meta-grid sizes its label column to the longest
+     label, which is wider than a phone here. Stack label over value. */
+  @media (max-width: 40rem) {
+    .ranking__meta {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0 1rem;
+    }
+    .ranking__meta dd + dt {
+      margin-top: 0.5rem;
+    }
+  }
+
+  /* Narrow standings (phones, or a tablet with the sidebar open): the full
+     grid would crush the name column, so the stat columns shrink to fit
+     their values, Matches and Wins share one "5M/4W" column (on the 1v4 boards
+     the averages share one "3.5G/7.0S" column too), and header labels wrap. Every row stays on one line; only a long player name wraps.
+     Queried on the standings box itself, not the viewport, because the
+     sidebar changes its width. */
+  .standings {
+    container: standings / inline-size;
+  }
+  @container standings (max-width: 44rem) {
+    .standings__head,
+    .standing__summary {
+      /* Rank · Name · Score · Matches/Wins · Win rate · Opponents or
+         Gens/Stages · marker; set per format on the element. */
+      grid-template-columns: var(--standings-columns-narrow);
+      gap: 0.25rem;
+      padding-inline: 0.5rem;
+    }
+    .standings__head {
+      align-items: end;
+      font-size: 0.6875rem;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    .head--wide {
+      display: none;
+    }
+    .head--narrow {
+      display: inline;
+    }
+    .standing__rank {
+      font-size: var(--sl-text-sm);
+    }
+    .standings__head > span {
+      white-space: normal;
+      hyphens: manual;
+    }
+    .stat--split {
+      display: none;
+    }
+    .stat--merged {
+      display: block;
+    }
+    .standing__summary > .stat--merged {
+      white-space: nowrap;
+    }
+    .standing__detail {
+      padding-inline: 0.6rem;
+    }
+    .standing__matches th,
+    .standing__matches td {
+      padding-inline: 0.35rem;
+    }
+    .standing__matches th {
+      white-space: normal;
+    }
+    .encounter {
+      display: block;
+      margin-inline-start: 0;
+    }
+  }
+
+  /* ---- Queue units: a match side as it queued ---- */  .queue {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.75rem;
+  }
+  /* A party never breaks across lines, so it always reads as one box; the
+     units wrap between each other instead (the table scrolls if need be). */
+  .queue-unit {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 0.15rem 0.5rem;
+  }
+  .queue a {
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+  }
+  .queue-member {
+    white-space: nowrap;
+  }
+
+  /* A party box: also the legend swatch. */  /* A party box: shared with the legend in RankingLeaderboard.astro. */
+  .queue-party {
+    padding: 0.05rem 0.45rem 0.1rem 0.2rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.375rem;
+  }
+  .queue-party__tag {
+    align-self: center;
+    padding: 0 0.3rem;
+    border-radius: 0.25rem;
+    background: var(--sl-color-gray-5);
+    color: var(--sl-color-gray-1);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .queue-party--own {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+  }
+  .queue-party--own .queue-party__tag {
+    background: var(--sl-color-accent);
+    color: var(--sl-color-black);
+  }
+  [data-theme='light'] & .queue-party--own .queue-party__tag {
+    color: var(--sl-color-white);
+  }
+}

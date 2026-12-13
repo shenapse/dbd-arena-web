@@ -1,0 +1,61 @@
+/* Season menu, refresh and status line of the index-driven leaderboard pages
+   (src/pages/preview/leaderboards/), styled like the leaderboard's player search. */
+.season-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-block: 1.5rem 0;
+}
+.season-bar__season {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+}
+.season-bar__label {
+  font-weight: 600;
+}
+.season-bar select,
+.season-bar__refresh {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.375rem;
+  background: var(--sl-color-black);
+  color: var(--sl-color-white);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+}
+.season-bar select {
+  min-width: 12rem;
+  max-width: 100%;
+}
+.season-bar__refresh {
+  cursor: pointer;
+  color: var(--sl-color-text-accent);
+}
+.season-bar__refresh:hover:not(:disabled) {
+  border-color: var(--sl-color-gray-3);
+}
+.season-bar select:focus-visible,
+.season-bar__refresh:focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 1px;
+}
+.season-bar select:disabled,
+.season-bar__refresh:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.season-status:not(:empty) {
+  margin-block: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+}
+.season-retry {
+  margin-block: 0.75rem 0;
+}
