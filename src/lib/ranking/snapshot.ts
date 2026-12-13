@@ -1,19 +1,11 @@
 // Ranking snapshot loader for the sample leaderboard previews.
 //
-// A snapshot is one published fixture in docs/ref/examples/ (collected by
-// ./publications.ts). It is read as is: the public contracts are
-// docs/ref/ranking-system-data-schema.md (the envelope, 1.x or 2.0; a 2.0
-// snapshot's eligibility and eligible_match_count come from the DBD ranking
-// extension, docs/ref/ranking-extension-dbd-1.0.md) and, for the per-match
-// facts, one of
-//   - docs/ref/ranking-evidence-dbd-1v1-symmetric.md (symmetric 1v1 duels),
-//   - docs/ref/ranking-evidence-dbd-1v4-quartet.md (one killer against one
-//     survivor party of four), or
-//   - docs/ref/ranking-evidence-dbd-1v4-pug.md (one killer against four
-//     individually ranked survivors, who queue solo or in parties), or
-//   - docs/ref/ranking-evidence-dbd-1v4-pug-overall.md (the same matches
-//     across every killer character, with a survivor board only and the
-//     character each match was played with).
+// ./publications.ts collects website-owned fixtures from fixtures/ranking/.
+// This preview loader supports snapshot envelopes 1.x and 2.0. See
+// docs/ranking-kit/ for the publisher's current handoff, including the DBD
+// ranking extension and 1v1 evidence. The 1v4 quartet, PUG and overall
+// survivor fixtures follow the frozen references in docs/legacy/ranking/.
+//
 // Nothing here recalculates the ranking. The loader only resolves references
 // and turns each row's included matches into a view from that row's side. A
 // broken reference fails the build instead of rendering a wrong page.

@@ -310,8 +310,8 @@
   "public_facts_schema": {
     "schema_id": "dbd-1v4-pug-overall-match",
     "schema_version": "1.0",
-    "schema_path": "../schemas/dbd-1v4-pug-overall-match-1.0.schema.json",
-    "documentation_path": "../ranking-evidence-dbd-1v4-pug-overall.md",
+    "schema_path": "../../docs/legacy/ranking/schemas/dbd-1v4-pug-overall-match-1.0.schema.json",
+    "documentation_path": "../../docs/legacy/ranking/ranking-evidence-dbd-1v4-pug-overall.md",
     "description": "Per-match killer character, winning side or draw, generators remaining, hooks, survivor queue parties, and explicit solo survivors for an overall survivor-only PUG publication. Killer player identities come from the match sides and public profiles."
   },
   "included_matches": [
@@ -1606,8 +1606,8 @@
   "extension_schema": {
     "schema_id": "dbd-ranking",
     "schema_version": "1.0",
-    "schema_path": "../schemas/dbd-ranking-1.0.schema.json",
-    "documentation_path": "../ranking-extension-dbd-1.0.md",
+    "schema_path": "../../docs/ranking-kit/schemas/dbd-ranking-1.0.schema.json",
+    "documentation_path": "../../docs/ranking-kit/ranking-extension-dbd-1.0.md",
     "description": "DBD ranking eligibility requirements and included eligible-match counts."
   }
 }

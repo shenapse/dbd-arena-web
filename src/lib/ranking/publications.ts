@@ -10,13 +10,11 @@
 //     ranking-snapshot-dbd-1v4-pug*.json, except the overall survivor
 //     ranking (ranking-snapshot-dbd-1v4-pug-survivors-overall.json), which
 //     covers every killer and so is not a per-killer leaderboard,
-// all in docs/ref/examples/. The overall survivor ranking has a page of its
+// all in fixtures/ranking/. The overall survivor ranking has a page of its
 // own, /preview/leaderboards/1v4-pug/survivors/, and must belong to the same
-// deployment and competition as the per-killer PUG leaderboards. Every fixture is one publication: one killer's
-// leaderboard (every evidence contract's scope is exactly one killer
-// selection). Adding a fixture adds a killer to its umbrella page and killer
-// switcher; no website catalog is involved. Killers without a snapshot are
-// simply absent.
+// deployment and competition as the per-killer PUG leaderboards. Each per-killer
+// fixture adds one publication to its umbrella page and killer switcher.
+// Killers without a fixture are absent.
 //
 // The publications of one group must agree on deployment and competition,
 // because the umbrella page presents them as one competition. Anything else
@@ -33,22 +31,22 @@ export const PUG_SURVIVORS_OVERALL_PATH = `${PUG_LEADERBOARDS_PATH}${PUG_SURVIVO
 
 // import.meta.glob needs literal patterns, so each group has its own call.
 const symmetricFixtures = import.meta.glob<RankingSnapshot>(
-  '../../../docs/ref/examples/ranking-snapshot-dbd-1v1-symmetric*.json',
+  '../../../fixtures/ranking/ranking-snapshot-dbd-1v1-symmetric*.json',
   { eager: true, import: 'default' },
 );
 const quartetFixtures = import.meta.glob<RankingSnapshot>(
-  '../../../docs/ref/examples/ranking-snapshot-dbd-1v4-quartet*.json',
+  '../../../fixtures/ranking/ranking-snapshot-dbd-1v4-quartet*.json',
   { eager: true, import: 'default' },
 );
 const pugFixtures = import.meta.glob<RankingSnapshot>(
   [
-    '../../../docs/ref/examples/ranking-snapshot-dbd-1v4-pug*.json',
-    '!../../../docs/ref/examples/ranking-snapshot-dbd-1v4-pug-survivors-overall.json',
+    '../../../fixtures/ranking/ranking-snapshot-dbd-1v4-pug*.json',
+    '!../../../fixtures/ranking/ranking-snapshot-dbd-1v4-pug-survivors-overall.json',
   ],
   { eager: true, import: 'default' },
 );
 const pugSurvivorsOverallFixture = import.meta.glob<RankingSnapshot>(
-  '../../../docs/ref/examples/ranking-snapshot-dbd-1v4-pug-survivors-overall.json',
+  '../../../fixtures/ranking/ranking-snapshot-dbd-1v4-pug-survivors-overall.json',
   { eager: true, import: 'default' },
 );
 

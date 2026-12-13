@@ -1,9 +1,9 @@
 // The 1v4 PUG side of the snapshot loader, read from the sample snapshot in
-// docs/ref/examples/: individual killer and survivor boards, each match's
+// fixtures/ranking/: individual killer and survivor boards, each match's
 // survivors grouped by how they queued, and the evidence checks that fail a
 // build.
 import { describe, expect, it } from 'vitest';
-import sample from '../../docs/ref/examples/ranking-snapshot-dbd-1v4-pug.json';
+import sample from '../../fixtures/ranking/ranking-snapshot-dbd-1v4-pug.json';
 import { loadLeaderboard, type QueueUnit, type RankingSnapshot } from '../../src/lib/ranking/snapshot';
 
 const fresh = (): RankingSnapshot => structuredClone(sample) as RankingSnapshot;

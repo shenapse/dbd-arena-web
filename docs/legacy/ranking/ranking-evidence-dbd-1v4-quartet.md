@@ -12,18 +12,21 @@ scope:
     - envelope-field-definitions: "Owned by ranking-system-data-schema.md"
     - source-to-public-mapping: "Owned by ranking-generator-dbd-1v4-quartet-mapping.md"
     - ranking-calculation: "Owned by ranking-system-design.md"
-    - concrete-json-schema-artifact: "Implemented by schemas/dbd-1v4-quartet-match-1.0.schema.json; this document stays authoritative"
+    - concrete-json-schema-artifact: "Implemented by schemas/dbd-1v4-quartet-match-1.0.schema.json"
   cross_reference_allowed:
     - DS
 ---
 
 # DBD 1v4 Quartet - Public Evidence Schema
 
+> **Deprecated.** This frozen [legacy reference](README.md) describes website fixtures.
+> See the [ranking kit](../../ranking-kit/ranking-website-integration.md) for the current handoff.
+
 > **Purpose:** Define the public match facts for Dead by Daylight 1v4 quartet
 > matches, and the rules a ranking snapshot follows when it uses them.
 >
 > This document is published to consumers. It extends the
-> [public snapshot contract](ranking-system-data-schema.md), which defines the
+> [public snapshot contract](../../ranking-kit/ranking-system-data-schema.md), which defines the
 > envelope. Envelope types such as `PublicId`, `Count`, and `PublicDefinition`
 > are used here by reference. No matchmaking schema or private catalog is
 > needed to read this document.
@@ -43,7 +46,7 @@ A snapshot uses this contract when its `public_facts_schema` declares this
 This evidence contract supports envelopes `1.0`, `1.1`, and `2.0`. Its field
 meanings and format constraints are unchanged. In `1.x`, the envelope defines
 eligibility and `eligible_match_count`. With `2.0`, the publications described
-here use the [DBD ranking extension](ranking-extension-dbd-1.0.md) to supply
+here use the [DBD ranking extension](../../ranking-kit/ranking-extension-dbd-1.0.md) to supply
 those same definitions. The base `2.0` schema alone does not define them.
 
 ### 1.2 The format
@@ -183,7 +186,7 @@ Each board's entry rating is specific to the scoped killer and to the board's
 side. Its `eligibility.rating` definition explains this.
 
 Killer and survivor-party thresholds are configured independently under the
-[DBD extension's per-board rules](ranking-extension-dbd-1.0.md#2-dbdeligibilityrequirements).
+[DBD extension's per-board rules](../../ranking-kit/ranking-extension-dbd-1.0.md#2-dbdeligibilityrequirements).
 A killer's minimum match count applies against eligible survivor parties; a
 survivor party's minimum applies against eligible killers. Different thresholds
 do not remove that dependence on the opposing eligible pool.
@@ -317,9 +320,7 @@ snapshot gives in `public_facts_schema`.
 
 This is the logical contract. Its machine-checkable form for version `1.0` is
 [schemas/dbd-1v4-quartet-match-1.0.schema.json](schemas/dbd-1v4-quartet-match-1.0.schema.json).
-If the two disagree, this document is authoritative. The schema reuses envelope
-types from the envelope schema by relative reference, so both files are
-published in the same folder.
+The archived schema references the [1.0 envelope](../../ranking-kit/schemas/ranking-snapshot-1.0.schema.json) in the kit.
 
 The JSON Schema checks one `public_facts` object: its fields, types, ranges, and
 every rule in Section 2.2. Because Section 3.2 fixes the side IDs, it also

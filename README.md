@@ -3,7 +3,16 @@
 The [publisher’s ZIP](https://dbd-dev.shena.dev/ranking/website-kit.zip) contains
 the [integration guide](docs/ranking-kit/ranking-website-integration.md), schemas
 and fictional preview data. The extracted files live in `docs/ranking-kit/`.
-Existing leaderboard previews still read `docs/ref/examples/`.
+
+**The kit is the sole source of truth for the ranking publisher’s handoff.**
+Accept updates through the sync workflow only. Request missing material from
+the publisher through the kit. Keep manually maintained copies out of `docs/ref/`.
+
+The website owns the [preview and test fixtures](fixtures/ranking/).
+Their [legacy 1v4 references](docs/legacy/ranking/) are frozen until the kit
+covers those modes and the website has migrated.
+
+## Sync the kit
 
 With Python 3.9+ available as `python3`, run either command from the repository root.
 

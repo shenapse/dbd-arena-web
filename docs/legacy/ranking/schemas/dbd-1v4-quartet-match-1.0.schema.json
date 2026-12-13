@@ -11,15 +11,15 @@
       "enum": ["killer", "survivors", null]
     },
     "generators_remaining": {
-      "$ref": "ranking-snapshot-1.0.schema.json#/$defs/Count",
+      "$ref": "../../../ranking-kit/schemas/ranking-snapshot-1.0.schema.json#/$defs/Count",
       "maximum": 5
     },
     "hooks": {
-      "$ref": "ranking-snapshot-1.0.schema.json#/$defs/Count",
+      "$ref": "../../../ranking-kit/schemas/ranking-snapshot-1.0.schema.json#/$defs/Count",
       "maximum": 12
     },
     "kills": {
-      "$ref": "ranking-snapshot-1.0.schema.json#/$defs/Count",
+      "$ref": "../../../ranking-kit/schemas/ranking-snapshot-1.0.schema.json#/$defs/Count",
       "maximum": 4
     }
   },

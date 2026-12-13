@@ -262,7 +262,7 @@ test.describe('several boards on one page', () => {
   });
 });
 
-// The sample 1v4 quartet snapshot (docs/ref/examples/): board 1 ranks killers,
+// The sample 1v4 quartet snapshot (fixtures/ranking/): board 1 ranks killers,
 // board 2 survivor parties, and each is the other's opponents.
 test.describe('the 1v4 quartet leaderboard', () => {
   const NURSE = '/preview/leaderboards/1v4-quartet/nurse/';
