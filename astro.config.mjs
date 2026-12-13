@@ -84,6 +84,16 @@ export default defineConfig({
     '/game-modes/1v1-symmetric/rules/general/': '/game-modes/reference/1v1-general-rule/',
     '/ja/game-modes/1v1-symmetric/rules/general/': '/ja/game-modes/reference/1v1-general-rule/',
   },
+  // The publisher allows live browser reads from the production origin.
+  // Local development opts in with PUBLIC_RANKING_INDEX_URL=/ranking/index.json.
+  vite: {
+    optimizeDeps: { include: ['ajv/dist/2020.js'] },
+    server: {
+      proxy: {
+        '/ranking/': { target: 'https://dbd-data.shena.dev', changeOrigin: true },
+      },
+    },
+  },
   integrations: [
     starlight({
       customCss: ['./src/styles/custom.css'],

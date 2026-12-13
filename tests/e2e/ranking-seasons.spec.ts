@@ -1,0 +1,126 @@
+import { test, expect } from '@playwright/test';
+
+const preview = '/preview/leaderboards/';
+const indexPath = '**/ranking-kit/examples/ranking/index.json';
+const manifestPath = '**/publications/wraith/manifest.json';
+
+test('loads the kit, preserves ties, shows match history and restores the selected season', async ({ page }) => {
+  const snapshots: string[] = [];
+  page.on('request', req => {
+    if (req.url().includes('/snapshots/')) snapshots.push(req.url());
+  });
+  await page.goto(preview);
+  const board = page.locator('#standings');
+  await expect(board.getByRole('heading', { name: 'The Wraith · 1v1' })).toBeVisible();
+  await expect(board).toContainText('Autumn 2026 · In progress');
+  await expect(board.getByRole('button', { name: 'Echo' })).toHaveCount(2);
+  await expect(board.locator('tbody tr:visible td:first-child')).toHaveText(['1', '1', '3']);
+  await expect(board.locator('tbody tr:visible').last().locator('td')).toHaveText(['3', '1100', '0', '2', '2', '2']);
+  await board.getByRole('button', { name: 'Echo' }).first().click();
+  await expect(board).toContainText('Won 2–0 vs Echo');
+  await expect(board).toContainText('Time unknown');
+  await page.locator('#refresh').click();
+  await expect(page.locator('#refresh')).toBeEnabled();
+  expect(snapshots).toHaveLength(1);
+  await board.getByRole('searchbox').fill('月');
+  await expect(board.locator('tbody tr:visible td:first-child')).toHaveText(['3']);
+  await page.locator('#season').selectOption('s-8');
+  await expect(board).toContainText('No standings for this season.');
+  await expect(board.getByRole('heading', { name: 'Duel standings' })).toBeVisible();
+  await expect(page).toHaveURL(/publication=pub-42&season=s-8/);
+  await page.reload();
+  await expect(board).toContainText('Summer 2026 · Ended');
+  await page.goBack();
+  await expect(board).toContainText('Autumn 2026');
+});
+
+test('offers recovery for an unavailable season without fetching a different snapshot', async ({ page }) => {
+  await page.goto(preview + '?publication=pub-42&season=gone');
+  await expect(page.locator('#status')).toContainText('Season unavailable');
+  await expect(page.locator('#standings')).toBeEmpty();
+  await page.locator('#season').selectOption('s-3');
+  await expect(page.locator('#standings')).toContainText('Autumn 2026');
+});
+
+test('retries initial errors and preserves the last good selection on refresh failure', async ({ page }) => {
+  await page.route(indexPath, route => route.fulfill({ status: 503 }), { times: 1 });
+  await page.goto(preview);
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(page.locator('#standings')).toContainText('Last updated');
+  await page.route(manifestPath, route => route.fulfill({ status: 503 }), { times: 1 });
+  await page.locator('#refresh').click();
+  await expect(page.locator('#status')).toContainText('Refresh failed');
+  await expect(page.locator('#standings')).toContainText('Autumn 2026');
+  await page.locator('#refresh').click();
+  await expect(page.locator('#status')).toBeEmpty();
+});
+
+test('an empty index shows a publication empty state', async ({ page }) => {
+  await page.route(indexPath, route => route.fulfill({ json: {
+    index_version: '2.0', deployment_id: 'example', publications: [],
+  } }));
+  await page.goto(preview);
+  await expect(page.locator('#status')).toContainText('No rankings');
+  await expect(page.locator('#publication')).toBeDisabled();
+});
+
+test('a late snapshot cannot replace the new season', async ({ page }) => {
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/snapshots/s-3/*.json', async route => {
+    await held;
+    await route.continue();
+  });
+  const request = page.waitForRequest('**/snapshots/s-3/*.json');
+  await page.goto(preview);
+  await request;
+  await page.locator('#season').selectOption('s-8');
+  await expect(page.locator('#standings')).toContainText('Summer 2026');
+  release();
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('#standings')).toContainText('Summer 2026');
+});
+
+test('uses opaque IDs, preserves menu order and fetches only the selected publication', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', req => { if (req.url().includes('manifest.json')) requests.push(req.url()); });
+  await page.route(indexPath, async route => {
+    const response = await route.fetch();
+    const index = await response.json();
+    index.publications.unshift({ publication_id: 'PUB-42', label: '<b>Sample</b>',
+      manifest_path: 'other/manifest.json' });
+    await route.fulfill({ json: index });
+  });
+  await page.goto(preview + '?publication=pub-42');
+  await expect(page.locator('#standings')).toContainText('Autumn 2026');
+  await expect(page.locator('#publication option')).toHaveText(['<b>Sample</b>', 'The Wraith · 1v1']);
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toContain('publications/wraith/manifest.json');
+});
+
+test('refresh validates a replacement before displaying it', async ({ page }) => {
+  await page.goto(preview);
+  const board = page.locator('#standings');
+  await expect(board).toContainText('Autumn 2026');
+  await page.route(manifestPath, async route => {
+    const manifest = await (await route.fetch()).json();
+    manifest.snapshot_path = 'new.json';
+    await route.fulfill({ json: manifest });
+  });
+  let valid = false;
+  await page.route('**/publications/wraith/new.json', async route => {
+    const base = new URL('manifest.json', route.request().url());
+    const manifest = await (await page.request.get(base.href)).json();
+    const data = await (await page.request.get(new URL(manifest.snapshot_path, base).href)).json();
+    data.publication.label = '<i>Updated</i>';
+    if (!valid) data.season.season_id = 'wrong';
+    await route.fulfill({ json: data });
+  });
+  await page.locator('#refresh').click();
+  await expect(page.locator('#status')).toContainText('Refresh failed');
+  await expect(board).toContainText('The Wraith');
+  valid = true;
+  await page.locator('#refresh').click();
+  await expect(board.getByRole('heading').first()).toHaveText('<i>Updated</i>');
+  await expect(board.locator('i')).toHaveCount(0);
+});

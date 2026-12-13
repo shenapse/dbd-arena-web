@@ -1,0 +1,90 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { UNLISTED_PREVIEW } from '../../../lib/ranking/publications';
+
+const fixtureIndex = '/ranking-kit/examples/ranking/index.json';
+const index = import.meta.env.PUBLIC_RANKING_INDEX_URL || fixtureIndex;
+---
+<StarlightPage frontmatter={{ title: 'Leaderboards', ...UNLISTED_PREVIEW }}>
+  <section id="rankings" data-index={index} class="not-content">
+    <p class="source">{index === fixtureIndex ? 'Preview · Fictional sample data' : 'Preview · Publisher data'}</p>
+    <div class="controls">
+      <label>Publication<select id="publication" disabled></select></label>
+      <label>Season<select id="season" disabled></select></label>
+      <button id="refresh" type="button">Refresh</button>
+    </div>
+    <p id="status" role="status"></p>
+    <noscript>Enable JavaScript to load published seasons.</noscript>
+    <div id="standings"></div>
+  </section>
+</StarlightPage>
+
+<script>
+  import { startRankings } from '../../../lib/ranking/browser';
+  startRankings(document.querySelector<HTMLElement>('#rankings')!);
+</script>
+
+<style is:global>
+  #rankings {
+    --line: var(--sl-color-gray-5);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    margin-block: 1rem 3rem;
+  }
+  #rankings .source, #rankings .meta {
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+  }
+  #rankings .source {
+    border-inline-start: 3px solid var(--sl-color-accent);
+    padding-inline-start: .7rem;
+    font-weight: 600;
+  }
+  #rankings .controls {
+    margin: 1.4rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    align-items: end;
+  }
+  #rankings label {
+    flex: 1 1 12rem;
+    min-width: 0;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+  }
+  #rankings :is(select, button, input) {
+    color: var(--sl-color-white);
+    background: var(--sl-color-bg);
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: .45rem;
+    font: inherit;
+    padding: .5rem .7rem;
+    min-height: 2.75rem;
+  }
+  #rankings select { display: block; width: 100%; margin-top: .3rem; }
+  #rankings input { max-width: 100%; }
+  #rankings button, #rankings summary { cursor: pointer; color: var(--sl-color-text-accent); }
+  #rankings button:disabled { opacity: .55; cursor: default; }
+  #rankings #status:not(:empty) { padding: .8rem; border: 1px solid var(--line); }
+  #rankings h2 { font-size: 1.65rem; margin-top: 2rem; }
+  #rankings h3 { font-size: 1.25rem; margin-top: 1.5rem; }
+  #rankings p { margin-block: .4rem; }
+  #rankings details { font-size: var(--sl-text-sm); margin-block: .7rem; }
+  #rankings .scroller { overflow-x: auto; margin-top: .9rem; }
+  #rankings table { width: 100%; border-collapse: collapse; font-size: var(--sl-text-sm); }
+  #rankings :is(td, th) {
+    text-align: right;
+    padding: .65rem .6rem;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: normal;
+  }
+  #rankings thead { background: var(--sl-color-gray-6); }
+  #rankings :is(td, th):nth-child(2), #rankings td[colspan] { text-align: left; }
+  #rankings tbody th { color: var(--sl-color-white); min-width: 8rem; max-width: 17rem; overflow-wrap: anywhere; }
+  #rankings tbody th button { border: 0; padding: 0; min-height: 2rem; background: transparent; text-align: left; }
+  #rankings tbody th button::before { content: '▸ '; }
+  #rankings tbody th button[aria-expanded=true]::before { content: '▾ '; }
+  #rankings td[colspan] { background: var(--sl-color-gray-6); overflow-wrap: anywhere; }
+  #rankings .pager { display: flex; align-items: center; gap: .8rem; margin-block: 1rem; flex-wrap: wrap; }
+</style>
