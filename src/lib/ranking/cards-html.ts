@@ -7,6 +7,7 @@
 // Styles live in src/styles/leaderboard-cards.css; LeaderboardCards.astro
 // describes the design.
 import { attr, html } from './html';
+import type { SampleReason } from './samples';
 import type { LeaderboardView, StandingView, UnitNoun } from './snapshot';
 
 /** A responsive image already processed by astro:assets. */
@@ -28,9 +29,14 @@ export interface CardContent {
   view: LeaderboardView | { status: string };
   /** Reader-facing season name. Falls back to the snapshot's season label. */
   season?: string;
-  /** The standings are fictional sample data standing in for an empty season (./samples.ts). */
-  sample?: boolean;
+  /** Set when the standings are fictional sample data (./samples.ts). */
+  sample?: SampleReason | false;
 }
+
+const SAMPLE_BADGE: Record<SampleReason, string> = {
+  'no-eligible-player': 'Fictional sample: no player is eligible yet',
+  unpublished: 'Fictional sample: not published yet',
+};
 
 /** Portrait options shared by every card. The art is drawn about 16rem wide (see LeaderboardCards.astro). */
 export const CARD_IMAGE = {
@@ -78,7 +84,7 @@ export function renderCardHtml({ id, label, href, portrait, view, season, sample
   }</div><div class="lb-card__body"><h2 id="${headingId}" class="lb-card__title"><a class="lb-card__link"${attr('href', href)}>${label}</a></h2>${
     loaded
       ? html`<p class="lb-card__season">${season ?? view.snapshot.season.label}</p>${
-          sample && html`<p class="lb-card__sample">Fictional sample: no player is eligible yet</p>`
+          sample && html`<p class="lb-card__sample">${SAMPLE_BADGE[sample]}</p>`
         }${boards(view)}`
       : html`<p class="lb-card__status">${view.status}</p>`
   }</div></article>`.value;

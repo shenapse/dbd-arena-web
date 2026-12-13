@@ -4,13 +4,15 @@
 // each leading to its leaderboard page (IndexLeaderboard.astro). Laid out
 // like the umbrella pages of the fixture previews (see
 // src/lib/ranking/browser.ts). With a mode, only that game mode's
-// publications are shown (src/lib/ranking/modes.ts).
+// publications are shown (src/lib/ranking/modes.ts), read from the live
+// ranking index, with the mode's fallback index filling in the killers it does
+// not publish.
 import { Aside } from '@astrojs/starlight/components';
 import '../styles/leaderboard-cards.css';
 import '../styles/ranking-seasons.css';
 import { portraitSources } from '../lib/killers/portraits';
 import type { RankingMode } from '../lib/ranking/modes';
-import { RANKING_INDEX, RANKING_INDEX_IS_SAMPLE } from '../lib/ranking/publications';
+import { MODE_RANKING_INDEX, RANKING_INDEX, RANKING_INDEX_IS_SAMPLE } from '../lib/ranking/publications';
 
 interface Props {
   /** Leaderboard page the cards lead to. */
@@ -20,15 +22,22 @@ interface Props {
 
 const { leaderboard, mode } = Astro.props;
 const portraits = await portraitSources();
+const index = mode ? MODE_RANKING_INDEX : RANKING_INDEX;
 ---
 <div
   id="leaderboards"
-  data-index={RANKING_INDEX}
+  data-index={index}
+  data-fallback={mode?.fallbackIndex}
   data-leaderboard={leaderboard}
   data-mode={mode?.format}
   data-portraits={JSON.stringify(portraits)}
 >
-  {RANKING_INDEX_IS_SAMPLE ? (
+  {mode ? (
+    <Aside title="Publisher data">
+      These previews load the live ranking index. Killers it does not publish yet show fictional
+      sample standings, marked as such.
+    </Aside>
+  ) : RANKING_INDEX_IS_SAMPLE ? (
     <Aside type="caution" title="Fictional sample data">
       These previews load the sample ranking index from the publisher’s website kit.
       Players, matches, and scores are made up.

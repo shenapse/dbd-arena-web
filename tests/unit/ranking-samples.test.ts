@@ -38,7 +38,7 @@ function live(killer: string, { endsAt = null as string | null, withRows = false
 describe('withSample', () => {
   it('fills an in-progress Trapper season without eligible players with fictional standings', async () => {
     const { view, sample } = await withSample(loadLeaderboard(live('trapper')));
-    expect(sample).toBe(true);
+    expect(sample).toBe('no-eligible-player');
     const [board] = view.boards;
     expect(board.standings.map((s) => s.profile.display_name)).toEqual(
       fixture('trapper').boards[0].rows.map((row) => fixture('trapper').profiles.find((p) => p.profile_id === row.profile_id)!.display_name),
@@ -60,10 +60,12 @@ describe('withSample', () => {
     await expect(withSample(ended)).resolves.toEqual({ view: ended, sample: false });
   });
 
-  it('keeps the empty board when the sample of that killer has no rows either', async () => {
-    const nightmare = loadLeaderboard(live('nightmare'));
-    await expect(withSample(nightmare)).resolves.toEqual({ view: nightmare, sample: false });
-  });
+  it.each(['blight', 'cannibal', 'clown', 'demogorgon', 'doctor', 'hillbilly', 'mastermind', 'nightmare', 'pig', 'wraith'])(
+    'has a sample for The %s', async (killer) => {
+      const { view, sample } = await withSample(loadLeaderboard(live(killer)));
+      expect(sample).toBe('no-eligible-player');
+      expect(view.boards[0].standings.length).toBeGreaterThan(0);
+    });
 
   it('keeps the empty board of a killer without a sample', async () => {
     const snapshot = live('trapper');

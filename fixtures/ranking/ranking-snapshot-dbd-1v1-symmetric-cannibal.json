@@ -1,0 +1,537 @@
+{
+  "schema_version": "1.1",
+  "deployment_id": "ranking-demo",
+  "generated_at": "2026-11-20T18:00:00+09:00",
+  "publication": {
+    "publication_id": "pub-f2fa",
+    "label": "The Cannibal · 1v1 Rankings",
+    "description": "Fictional sample data for reviewing a Dead by Daylight symmetric 1v1 leaderboard. All included duels use The Cannibal.",
+    "competition": {
+      "id": "comp-3b8e",
+      "label": "Dead by Daylight · Symmetric 1v1",
+      "description": "Two players use the same killer character and each plays both killer and survivor. Each round goes to the player with the longer chase; the first to win two rounds wins the duel."
+    },
+    "scope": [
+      {
+        "category": {
+          "id": "killer",
+          "label": "Killer",
+          "description": "Killer character used by both players in every included duel."
+        },
+        "value": {
+          "id": "cannibal",
+          "label": "The Cannibal",
+          "description": "Both players use The Cannibal when playing killer."
+        }
+      }
+    ]
+  },
+  "season": {
+    "season_id": "season-89b9",
+    "label": "Autumn 2026",
+    "starts_at": "2026-10-01T00:00:00+09:00",
+    "ends_at": "2027-01-01T00:00:00+09:00"
+  },
+  "methodology_description": "Ranking scores describe current-season competitive performance among players eligible when this snapshot is generated. Entry ratings determine eligibility and do not directly contribute to ranking scores. In this illustrative publication, all encounters between the same unordered pair of players share a total calculation weight capped at one match-equivalent, divided equally among their encounters regardless of seat. Every encounter remains in match totals and evidence. Scores are hand-authored for this fictional preview, not calculated by a ranking model.",
+  "boards": [
+    {
+      "board_id": "board-b317",
+      "label": "Player rankings",
+      "description": "Eligible players competing in symmetric 1v1 duels with The Cannibal this season.",
+      "score_definition": {
+        "label": "Ranking score",
+        "description": "Illustrative integer points: higher scores rank ahead within this board, and equal scores share a rank. Points are not a win percentage or an entry rating. Compare scores only within this snapshot; no comparison across killers, seasons, or refreshes is supported."
+      },
+      "eligibility": {
+        "rating": {
+          "id": "cannibal-entry-rating",
+          "label": "The Cannibal entry rating",
+          "description": "Entry rating specific to The Cannibal in symmetric 1v1. This fictional preview uses a 0–3000 point scale where higher values indicate stronger performance. Individual entry ratings are not published."
+        },
+        "minimum_rating_value": 1200,
+        "minimum_eligible_match_count": 3,
+        "description": "At generation time, players need a Cannibal entry rating of at least 1200 points and at least three current-season duels against players in the calculation-time eligible pool. Repeat encounters count toward participation. Eligibility is reevaluated on every refresh, even without new matches. These thresholds are illustrative."
+      },
+      "rows": [
+        {
+          "rank": 1,
+          "profile_id": "p-bc3d",
+          "display_score": 1470,
+          "eligible_match_count": 3,
+          "result_counts": {
+            "wins": 3,
+            "losses": 0
+          },
+          "opponent_count": 3,
+          "included_match_ids": [
+            "m-ca01",
+            "m-ca06",
+            "m-ca09"
+          ]
+        },
+        {
+          "rank": 2,
+          "profile_id": "p-8c50",
+          "display_score": 1200,
+          "eligible_match_count": 4,
+          "result_counts": {
+            "wins": 2,
+            "losses": 2
+          },
+          "opponent_count": 4,
+          "included_match_ids": [
+            "m-ca02",
+            "m-ca03",
+            "m-ca09",
+            "m-ca10"
+          ]
+        },
+        {
+          "rank": 2,
+          "profile_id": "p-00da",
+          "display_score": 1200,
+          "eligible_match_count": 5,
+          "result_counts": {
+            "wins": 2,
+            "losses": 3
+          },
+          "opponent_count": 4,
+          "included_match_ids": [
+            "m-ca01",
+            "m-ca03",
+            "m-ca04",
+            "m-ca07",
+            "m-ca08"
+          ]
+        },
+        {
+          "rank": 4,
+          "profile_id": "p-e14e",
+          "display_score": 1190,
+          "eligible_match_count": 5,
+          "result_counts": {
+            "wins": 2,
+            "losses": 3
+          },
+          "opponent_count": 4,
+          "included_match_ids": [
+            "m-ca02",
+            "m-ca04",
+            "m-ca05",
+            "m-ca06",
+            "m-ca07"
+          ]
+        },
+        {
+          "rank": 5,
+          "profile_id": "p-748d",
+          "display_score": 1110,
+          "eligible_match_count": 3,
+          "result_counts": {
+            "wins": 1,
+            "losses": 2
+          },
+          "opponent_count": 3,
+          "included_match_ids": [
+            "m-ca05",
+            "m-ca08",
+            "m-ca10"
+          ]
+        }
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "profile_id": "p-bc3d",
+      "kind": "participant",
+      "display_name": "灯",
+      "group_members": null
+    },
+    {
+      "profile_id": "p-8c50",
+      "kind": "participant",
+      "display_name": "Sable",
+      "group_members": null
+    },
+    {
+      "profile_id": "p-00da",
+      "kind": "participant",
+      "display_name": "Ashgrove",
+      "group_members": null
+    },
+    {
+      "profile_id": "p-e14e",
+      "kind": "participant",
+      "display_name": "Rune",
+      "group_members": null
+    },
+    {
+      "profile_id": "p-748d",
+      "kind": "participant",
+      "display_name": "Corvid",
+      "group_members": null
+    }
+  ],
+  "result_metrics": [
+    {
+      "id": "wins",
+      "label": "Wins",
+      "description": "Included duels where this player occupied the winning seat."
+    },
+    {
+      "id": "losses",
+      "label": "Losses",
+      "description": "Included duels where this player occupied the other seat. Every duel has one winner and one loser."
+    }
+  ],
+  "public_outcomes": [
+    {
+      "id": "decided",
+      "label": "Decided",
+      "description": "The best-of-three duel was decided. public_facts.winner_side_id identifies the winning seat and its player."
+    }
+  ],
+  "side_definitions": [
+    {
+      "id": "seat-1",
+      "label": "Player 1",
+      "description": "First neutral seat in this duel. It implies no advantage or role order and does not follow a player across matches."
+    },
+    {
+      "id": "seat-2",
+      "label": "Player 2",
+      "description": "Second neutral seat in this duel. It implies no advantage or role order and does not follow a player across matches."
+    }
+  ],
+  "role_definitions": [],
+  "public_facts_schema": {
+    "schema_id": "dbd-1v1-symmetric",
+    "schema_version": "1.0",
+    "schema_path": "../../docs/ranking-kit/schemas/dbd-1v1-symmetric-1.0.schema.json",
+    "documentation_path": "../../docs/ranking-kit/ranking-evidence-dbd-1v1-symmetric.md",
+    "description": "Winning seat and rounds won by each seat in a best-of-three symmetric 1v1 duel. The killer character is supplied by the publication scope."
+  },
+  "included_matches": [
+    {
+      "match_id": "m-ca01",
+      "played_at": "2026-10-09T04:30:00+09:00",
+      "sides": [
+        {
+          "side_id": "seat-1",
+          "participants": [
+            {
+              "profile_id": "p-bc3d",
+              "role_ids": []
+            }
+          ]
+        },
+        {
+          "side_id": "seat-2",
+          "participants": [
+            {
+              "profile_id": "p-00da",
+              "role_ids": []
+            }
+          ]
+        }
+      ],
+      "outcome_id": "decided",
+      "public_facts": {
+        "winner_side_id": "seat-1",
+        "rounds_won_by_side": {
+          "seat-1": 2,
+          "seat-2": 1
+        }
+      }
+    },
+    {
+      "match_id": "m-ca02",
+      "played_at": "2026-10-10T11:20:00+09:00",
+      "sides": [
+        {
+          "side_id": "seat-1",
+          "participants": [
+            {
+              "profile_id": "p-e14e",
+              "role_ids": []
+            }
+          ]
+        },
+        {
+          "side_id": "seat-2",
+          "participants": [
+            {
+              "profile_id": "p-8c50",
+              "role_ids": []
+            }
+          ]
+        }
+      ],
+      "outcome_id": "decided",
+      "public_facts": {
+        "winner_side_id": "seat-2",
+        "rounds_won_by_side": {
+          "seat-2": 2,
+          "seat-1": 1
+        }
+      }
+    },
+    {
+      "match_id": "m-ca03",
+      "played_at": "2026-10-12T02:10:00+09:00",
+      "sides": [
+        {
+          "side_id": "seat-1",
+          "participants": [
+            {
+              "profile_id": "p-8c50",
+              "role_ids": []
+            }
+          ]
+        },
+        {
+          "side_id": "seat-2",
+          "participants": [
+            {
+              "profile_id": "p-00da",
+              "role_ids": []
+            }
+          ]
+        }
+      ],
+      "outcome_id": "decided",
+      "public_facts": {
+        "winner_side_id": "seat-2",
+        "rounds_won_by_side": {
+          "seat-2": 2,
+          "seat-1": 1
+        }
+      }
+    },
+    {
+      "match_id": "m-ca04",
+      "played_at": "2026-10-20T13:40:00+09:00",
+      "sides": [
+        {
+          "side_id": "seat-1",
+          "participants": [
+            {
+              "profile_id": "p-00da",
+              "role_ids": []
+            }
+          ]
+        },
+        {
+          "side_id": "seat-2",
+          "participants": [
+            {
+              "profile_id": "p-e14e",
+              "role_ids": []
+            }
+          ]
+        }
+      ],
+      "outcome_id": "decided",
+      "public_facts": {
+        "winner_side_id": "seat-1",
+        "rounds_won_by_side": {
+          "seat-1": 2,
+          "seat-2": 1
+        }
+      }
+    },
+    {
+      "match_id": "m-ca05",
+      "played_at": "2026-10-26T20:40:00+09:00",
+      "sides": [
+        {
+          "side_id": "seat-1",
+          "participants": [
+            {
+              "profile_id": "p-748d",
+              "role_ids": []
+            }
+          ]
+        },
+        {
+          "side_id": "seat-2",
+          "participants": [
+            {
+              "profile_id": "p-e14e",
+              "role_ids": []
+            }
+          ]
+        }
+      ],
+      "outcome_id": "decided",
+      "public_facts": {
+        "winner_side_id": "seat-2",
+        "rounds_won_by_side": {
+          "seat-2": 2,
+          "seat-1": 1
+        }
+      }
+    },
+    {
+      "match_id": "m-ca06",
+      "played_at": "2026-10-28T00:50:00+09:00",
+      "sides": [
+        {
+          "side_id": "seat-1",
+          "participants": [
+            {
+              "profile_id": "p-e14e",
+              "role_ids": []
+            }
+          ]
+        },
+        {
+          "side_id": "seat-2",
+          "participants": [
+            {
+              "profile_id": "p-bc3d",
+              "role_ids": []
+            }
+          ]
+        }
+      ],
+      "outcome_id": "decided",
+      "public_facts": {
+        "winner_side_id": "seat-2",
+        "rounds_won_by_side": {
+          "seat-2": 2,
+          "seat-1": 0
+        }
+      }
+    },
+    {
+      "match_id": "m-ca07",
+      "played_at": "2026-11-02T11:30:00+09:00",
+      "sides": [
+        {
+          "side_id": "seat-1",
+          "participants": [
+            {
+              "profile_id": "p-00da",
+              "role_ids": []
+            }
+          ]
+        },
+        {
+          "side_id": "seat-2",
+          "participants": [
+            {
+              "profile_id": "p-e14e",
+              "role_ids": []
+            }
+          ]
+        }
+      ],
+      "outcome_id": "decided",
+      "public_facts": {
+        "winner_side_id": "seat-2",
+        "rounds_won_by_side": {
+          "seat-2": 2,
+          "seat-1": 1
+        }
+      }
+    },
+    {
+      "match_id": "m-ca08",
+      "played_at": null,
+      "sides": [
+        {
+          "side_id": "seat-1",
+          "participants": [
+            {
+              "profile_id": "p-748d",
+              "role_ids": []
+            }
+          ]
+        },
+        {
+          "side_id": "seat-2",
+          "participants": [
+            {
+              "profile_id": "p-00da",
+              "role_ids": []
+            }
+          ]
+        }
+      ],
+      "outcome_id": "decided",
+      "public_facts": {
+        "winner_side_id": "seat-1",
+        "rounds_won_by_side": {
+          "seat-1": 2,
+          "seat-2": 1
+        }
+      }
+    },
+    {
+      "match_id": "m-ca09",
+      "played_at": "2026-11-07T03:20:00+09:00",
+      "sides": [
+        {
+          "side_id": "seat-1",
+          "participants": [
+            {
+              "profile_id": "p-bc3d",
+              "role_ids": []
+            }
+          ]
+        },
+        {
+          "side_id": "seat-2",
+          "participants": [
+            {
+              "profile_id": "p-8c50",
+              "role_ids": []
+            }
+          ]
+        }
+      ],
+      "outcome_id": "decided",
+      "public_facts": {
+        "winner_side_id": "seat-1",
+        "rounds_won_by_side": {
+          "seat-1": 2,
+          "seat-2": 1
+        }
+      }
+    },
+    {
+      "match_id": "m-ca10",
+      "played_at": "2026-11-09T09:10:00+09:00",
+      "sides": [
+        {
+          "side_id": "seat-1",
+          "participants": [
+            {
+              "profile_id": "p-8c50",
+              "role_ids": []
+            }
+          ]
+        },
+        {
+          "side_id": "seat-2",
+          "participants": [
+            {
+              "profile_id": "p-748d",
+              "role_ids": []
+            }
+          ]
+        }
+      ],
+      "outcome_id": "decided",
+      "public_facts": {
+        "winner_side_id": "seat-1",
+        "rounds_won_by_side": {
+          "seat-1": 2,
+          "seat-2": 0
+        }
+      }
+    }
+  ]
+}

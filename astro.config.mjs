@@ -84,8 +84,10 @@ export default defineConfig({
     '/game-modes/1v1-symmetric/rules/general/': '/game-modes/reference/1v1-general-rule/',
     '/ja/game-modes/1v1-symmetric/rules/general/': '/ja/game-modes/reference/1v1-general-rule/',
   },
-  // The publisher allows live browser reads from the production origin.
-  // Local development opts in with PUBLIC_RANKING_INDEX_URL=/ranking/index.json.
+  // The publisher allows live browser reads from the production origin only,
+  // so the dev server proxies /ranking/. The symmetric 1v1 pages read the live
+  // index through it; the index-wide pages opt in with
+  // PUBLIC_RANKING_INDEX_URL=/ranking/index.json.
   vite: {
     optimizeDeps: { include: ['ajv/dist/2020.js'] },
     server: {

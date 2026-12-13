@@ -23,23 +23,31 @@ each card leads to that publication's leaderboard page at
 copy the address to share the selection.
 
 [/preview/leaderboards/1v1-symmetric/](http://localhost:4321/preview/leaderboards/1v1-symmetric/)
-shows the same index limited to symmetric 1v1 publications, one card per
-killer, with leaderboard pages at
+reads the live ranking index in R2 instead and keeps its symmetric 1v1
+publications, one card per killer, with leaderboard pages at
 `/preview/leaderboards/1v1-symmetric/leaderboard/?publication=<ID>`. To tell
 a publication's game mode, these pages load every publication's current
-snapshot. While a symmetric 1v1 season is in progress and no player is
-eligible yet, as for The Trapper in the live index today, the card and the
-leaderboard show fictional sample standings from the
-[website fixtures](fixtures/ranking/), marked as a sample. The first eligible
-player replaces them. The 1v4 preview URLs still use the website fixtures.
+snapshot. Where the live data is absent or blank, they show fictional sample
+standings from the [website fixtures](fixtures/ranking/), marked as a sample:
+
+- A killer the live index does not publish, or every killer when the index
+  cannot be read, gets the fixture's whole publication, served by the site as
+  a fictional index at `/ranking-samples/1v1-symmetric/index.json`. Live and
+  sample killers are listed together, by name.
+- A live season in progress that no player is eligible for yet, as for
+  The Trapper today, keeps its season and shows the fixture's players,
+  matches and scores. The first eligible player replaces them.
+
+The 1v4 preview URLs still use the website fixtures.
 
 Set `PUBLIC_RANKING_INDEX_URL` before starting Astro or building the site.
+It applies to both the index-wide and the 1v1 pages.
 
-| Environment | Index URL |
-| --- | --- |
-| Local or Pages preview | Leave unset for the bundled kit |
-| Local with live data | `PUBLIC_RANKING_INDEX_URL=/ranking/index.json npm run dev` uses the dev server proxy |
-| Approved production origin | `https://dbd-data.shena.dev/ranking/index.json` for `https://dbd-arena-web.pages.dev` |
+| Environment | Index-wide pages | 1v1 pages |
+| --- | --- | --- |
+| Local (`npm run dev`) | Bundled kit; `PUBLIC_RANKING_INDEX_URL=/ranking/index.json` reads live data through the dev server proxy | Live data through the dev server proxy |
+| Pages preview | Bundled kit | Live index; its CORS policy refuses preview origins, so every killer shows a sample |
+| Approved production origin `https://dbd-arena-web.pages.dev` | Bundled kit, or `PUBLIC_RANKING_INDEX_URL=https://dbd-data.shena.dev/ranking/index.json` | Live index |
 
 The browser follows index 2.0 and manifest 2.0 paths, then checks the selected
 snapshot against the bundled schemas and manifest. It supports snapshots 1.0,
