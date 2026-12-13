@@ -1,7 +1,7 @@
 // Ranking snapshot loader for the sample leaderboard previews.
 //
 // ./publications.ts collects website-owned fixtures from fixtures/ranking/.
-// This preview loader supports snapshot envelopes 1.x and 2.0. See
+// This preview loader supports snapshot envelopes 1.x, 2.0 and 3.0. See
 // docs/ranking-kit/ for the publisher's current handoff, including the DBD
 // ranking extension and 1v1 evidence. The 1v4 quartet, PUG and overall
 // survivor fixtures follow the frozen references in docs/legacy/ranking/.
@@ -24,7 +24,7 @@ export interface RankingRow {
   rank: number;
   profile_id: string;
   display_score: number;
-  /** Envelope 1.x field; in 2.0 a field of the DBD ranking extension. Not read. */
+  /** Envelope 1.x field; in 2.0 and 3.0 a field of the DBD ranking extension. */
   eligible_match_count?: number;
   result_counts: Record<string, number>;
   opponent_count: number;
@@ -32,7 +32,7 @@ export interface RankingRow {
 }
 
 /**
- * Envelope 1.x `PublicEligibilityRequirements`; in 2.0 the same shape is
+ * Envelope 1.x `PublicEligibilityRequirements`; in 2.0 and 3.0 the same shape is
  * defined by the DBD ranking extension (`dbd-ranking` 1.x).
  */
 export interface DbdEligibility {
@@ -47,7 +47,7 @@ export interface RankingBoard {
   label: string;
   description: string;
   score_definition: { label: string; description: string };
-  /** Required in envelope 1.x. In 2.0 optional, with children owned by the extension. */
+  /** Required in envelope 1.x. In 2.0 and 3.0 optional, with children owned by the extension. */
   eligibility?: DbdEligibility | Record<string, unknown>;
   rows: RankingRow[];
 }
@@ -90,7 +90,7 @@ export interface RankingSnapshot {
     competition: PublicDefinition;
     scope: { category: PublicDefinition; value: PublicDefinition }[];
   };
-  season: { season_id: string; label: string; starts_at: string; ends_at: string };
+  season: { season_id: string; label: string; starts_at: string; ends_at: string | null };
   methodology_description: string;
   boards: RankingBoard[];
   profiles: PublicRankingProfile[];
@@ -99,7 +99,7 @@ export interface RankingSnapshot {
   side_definitions: PublicDefinition[];
   role_definitions: PublicDefinition[];
   public_facts_schema: PublicSchemaReference;
-  /** Envelope 2.0 only: the extension that defines eligibility and extra row fields. */
+  /** Envelopes 2.0 and 3.0: the extension that defines eligibility and extra row fields. */
   extension_schema?: PublicSchemaReference;
   included_matches: IncludedMatchEvidence[];
 }
@@ -134,8 +134,8 @@ interface DbdPugOverallFacts extends DbdPugFacts {
   killer_character: PublicDefinition;
 }
 
-const SUPPORTED_ENVELOPE_MAJORS = ['1', '2'];
-/** The extension that defines eligibility in a 2.0 snapshot. */
+const SUPPORTED_ENVELOPE_MAJORS = ['1', '2', '3'];
+/** The extension that defines eligibility in 2.0 and 3.0 snapshots. */
 const DBD_RANKING_EXTENSION = { schemaId: 'dbd-ranking', major: '1' };
 
 /** Which evidence contract a snapshot's matches follow. */
@@ -267,7 +267,7 @@ export interface BoardView {
   showsKillerCharacter: boolean;
   /**
    * Entry requirements, when the snapshot publishes them in a shape this
-   * loader understands (envelope 1.x, or 2.0 with the DBD ranking extension).
+   * loader understands (envelope 1.x, or 2.0 and 3.0 with the DBD ranking extension).
    */
   eligibility: DbdEligibility | null;
   standings: StandingView[];
@@ -294,7 +294,7 @@ function major(version: string): string {
   return version.split('.')[0];
 }
 
-function indexBy<T>(items: T[], key: (item: T) => string, what: string): Map<string, T> {
+export function indexBy<T>(items: T[], key: (item: T) => string, what: string): Map<string, T> {
   const map = new Map<string, T>();
   for (const item of items) {
     const id = key(item);
@@ -306,7 +306,7 @@ function indexBy<T>(items: T[], key: (item: T) => string, what: string): Map<str
 
 type MatchSide = IncludedMatchEvidence['sides'][number];
 
-function readSymmetricFacts(match: IncludedMatchEvidence): DbdSymmetricFacts {
+export function readSymmetricFacts(match: IncludedMatchEvidence): DbdSymmetricFacts {
   const facts = match.public_facts as Partial<DbdSymmetricFacts> | null;
   const sideIds = match.sides.map((s) => s.side_id);
   if (!facts || typeof facts.winner_side_id !== 'string' || !facts.rounds_won_by_side) {
@@ -711,7 +711,7 @@ const formatProfiles: Record<LeaderboardFormat, () => FormatProfile> = {
 
 /**
  * A board's entry requirements, when published in a shape this loader knows:
- * required in envelope 1.x; in 2.0 only with the DBD ranking extension.
+ * required in envelope 1.x; in 2.0 and 3.0 only with the DBD ranking extension.
  */
 function readEligibility(snapshot: RankingSnapshot, board: RankingBoard): DbdEligibility | null {
   const where = `board "${board.board_id}"`;
@@ -743,6 +743,9 @@ const average = (values: number[]) => values.reduce((a, b) => a + b, 0) / values
 export function loadLeaderboard(snapshot: RankingSnapshot): LeaderboardView {
   if (!SUPPORTED_ENVELOPE_MAJORS.includes(major(snapshot.schema_version))) {
     fail(`unsupported envelope schema_version "${snapshot.schema_version}"`);
+  }
+  if (snapshot.season.ends_at === null && major(snapshot.schema_version) !== '3') {
+    fail('only envelope 3.0 supports an open season');
   }
   const factsSchema = snapshot.public_facts_schema;
   const supported = SUPPORTED_FACTS[factsSchema.schema_id];
