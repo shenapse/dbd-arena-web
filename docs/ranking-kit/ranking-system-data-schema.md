@@ -1,5 +1,5 @@
 ---
-version: "0.9"
+version: "0.10"
 doc_type: "DS"
 scope:
   in_scope:
@@ -480,7 +480,7 @@ paths; they never build a path from an ID.
 
 | Field | Type | Meaning / constraint |
 |---|---|---|
-| `index_version` | string | Index format version in `major.minor` form. This document describes `2.0`. |
+| `index_version` | string | Index format version in `major.minor` form. This document describes `3.0`. |
 | `deployment_id` | `PublicId` | Identity namespace of every located snapshot. |
 | `publications` | list[`RankingIndexEntry`] | Unique by `publication_id`. Every currently published publication. List order is the public publication order. May be empty. |
 
@@ -489,7 +489,9 @@ paths; they never build a path from an ID.
 | Field | Type | Meaning / constraint |
 |---|---|---|
 | `publication_id` | `PublicId` | Publication located by this entry. |
-| `label` | `PublicText` | Human-readable publication name for navigation. Required in index `2.0`, absent in `1.0`. |
+| `label` | `PublicText` | Human-readable publication name for navigation. Required since index `2.0`. |
+| `competition_id` | `PublicId` | Competition of this publication. Required since index `3.0`. |
+| `scope` | list of ID pairs | Each object contains exactly `category_id` and `value_id`, both `PublicId`. Unique by category. An empty list covers the whole competition. Required since index `3.0`. |
 | `manifest_path` | string | Relative URL path to the publication's manifest, resolved against the index URL. |
 
 Labels can change and need not be unique. Select a publication by
@@ -525,6 +527,9 @@ current.
 
 Cross-file rules:
 
+- For index `3.0`, each current and past snapshot's `publication.competition.id`
+  equals the entry's `competition_id`. Its `publication.scope` supplies the
+  entry's ID pairs in order, using `category.id` and `value.id` respectively.
 - The manifest at an entry's `manifest_path` has the index's `deployment_id`
   and the entry's `publication_id`.
 - The snapshot at `snapshot_path` has the manifest's `deployment_id`,
@@ -549,8 +554,9 @@ Cross-file rules:
 
 `index_version` and `manifest_version` are versioned independently of the
 envelope and of each other. They follow the same `major.minor` rules as
-`schema_version`. Index `2.0` adds the required publication label. A consumer
-that only supports index `1.0` must be updated before switching. Manifest
+`schema_version`. Index `2.0` adds the required publication label. Index
+`3.0` adds required competition and scope IDs. Update consumers before
+switching index versions. Manifest
 `2.0` permits a null end for the current season only. Each format permits
 only the fields defined for its version.
 
@@ -570,7 +576,9 @@ It reuses unchanged definitions from [2.0](schemas/ranking-snapshot-2.0.schema.j
 The [1.0](schemas/ranking-snapshot-1.0.schema.json) and
 [1.1](schemas/ranking-snapshot-1.1.schema.json) forms are retained unchanged for
 existing consumers and snapshots.
-The [index 2.0 schema](schemas/ranking-index-2.0.schema.json) reuses the
+The [index 3.0 schema](schemas/ranking-index-3.0.schema.json) reuses the
+unchanged entry fields from [index 2.0](schemas/ranking-index-2.0.schema.json),
+which in turn references the
 identity and path definitions from [index 1.0](schemas/ranking-index-1.0.schema.json).
 The [manifest 2.0 schema](schemas/ranking-manifest-2.0.schema.json) references
 [manifest 1.0](schemas/ranking-manifest-1.0.schema.json) for past seasons.
