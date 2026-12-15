@@ -345,6 +345,22 @@ export function startRankings(root: HTMLElement) {
     }));
     publications.hidden = !choices.length;
     showTitle(choices.find((p) => p.publication_id === id)?.label);
+    markSidebar(id);
+  }
+
+  /**
+   * Mark the sidebar entry of the chosen publication as the current page.
+   * Starlight compares sidebar links by path alone, so it cannot tell apart
+   * the entries that lead to this page with different ?publication= queries
+   * (astro.config.mjs).
+   */
+  function markSidebar(id: string | undefined) {
+    for (const entry of document.querySelectorAll<HTMLAnchorElement>('#starlight__sidebar a[href]')) {
+      const href = new URL(entry.href);
+      if (href.pathname !== location.pathname || !href.searchParams.has('publication')) continue;
+      if (href.searchParams.get('publication') === id) entry.setAttribute('aria-current', 'page');
+      else entry.removeAttribute('aria-current');
+    }
   }
 
   /** Banner of the killer the publication's scope names, if there is art for it. */

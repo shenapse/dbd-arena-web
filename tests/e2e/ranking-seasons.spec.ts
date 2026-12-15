@@ -441,15 +441,39 @@ test.describe('published symmetric 1v1 pages', () => {
     await expect(page.locator('#standings')).toContainText('Autumn 2026');
   });
 
+  test('mark the chosen killer in the sidebar as the current page', async ({ page }) => {
+    const files = kitFiles();
+    publish(files, 'trapper', JSON.parse(readFileSync('tests/fixtures/ranking-snapshot-live-trapper-empty.json', 'utf8')));
+    await serveLive(page, files);
+    const trapper = page.locator(`#starlight__sidebar a[href="${publishedLeaderboard}?publication=dbd-1v1-symmetric-trapper"]`);
+    await page.goto(publishedLeaderboard + '?publication=dbd-1v1-symmetric-trapper');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Trapper 1v1 Leaderboard');
+    await expect(page.locator('#starlight__sidebar [aria-current="page"]')).toHaveCount(1);
+    await expect(trapper).toHaveAttribute('aria-current', 'page');
+
+    await page.locator('#publications').getByRole('link', { name: 'The Wraith' }).click();
+    await expect(page).toHaveURL(/publication=pub-42/);
+    await expect(page.locator('#starlight__sidebar [aria-current="page"]')).toHaveCount(0);
+    await page.goBack();
+    await expect(trapper).toHaveAttribute('aria-current', 'page');
+  });
+
   test('are in the sidebar and linked from the overview, in each locale with an untranslated notice', async ({ page }) => {
     await page.goto('/game-modes/1v1-symmetric/');
-    await expect(page.locator(`#starlight__sidebar a[href="${publishedUmbrella}"]`)).toHaveText('Leaderboards');
+    const sidebar = page.locator('#starlight__sidebar');
+    const group = sidebar.locator('details').filter({ has: page.locator(':scope > summary', { hasText: /^\s*1v1 Leaderboards\s*$/ }) });
+    await expect(group.locator('a')).toHaveText(['Overview', 'Blight', 'Cannibal', 'Clown', 'Demogorgon', 'Doctor',
+      'Nightmare', 'Oni', 'Pig', 'Trapper', 'Wesker', 'Wraith']);
+    await expect(group.locator(`a[href="${publishedUmbrella}"]`)).toHaveText('Overview');
+    await expect(group.getByRole('link', { name: 'Trapper' }))
+      .toHaveAttribute('href', publishedLeaderboard + '?publication=dbd-1v1-symmetric-trapper');
+    await expect(group.locator('xpath=ancestor::details[1]/summary')).toHaveText(/^\s*Leaderboards\s*$/);
     await expect(page.locator(`.sl-markdown-content a[href="${publishedUmbrella}"]`)).toBeVisible();
 
     await page.goto('/ja/game-modes/1v1-symmetric/leaderboards/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
     await expect(page.getByText('このコンテンツはまだ日本語訳がありません。')).toBeVisible();
-    await expect(page.locator('#starlight__sidebar [aria-current="page"]')).toHaveText('リーダーボード');
+    await expect(page.locator('#starlight__sidebar [aria-current="page"]')).toHaveText('リーダーボード一覧');
     await expect(page.locator('#cards .lb-card a').first())
       .toHaveAttribute('href', '/ja/game-modes/1v1-symmetric/leaderboards/leaderboard/?publication=pub-42');
     await page.locator('#cards .lb-card').first().click();
