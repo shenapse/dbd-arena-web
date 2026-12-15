@@ -6,11 +6,12 @@
 // killer banner, killer strip led by "All", the leaderboard, then the link
 // back to the umbrella page (IndexLeaderboardCards.astro). With a mode, only
 // that game mode's publications are offered and the mode supplies the page
-// copy (src/lib/ranking/modes.ts); its pages read the live ranking index, and
-// the mode's fallback index fills in the killers it does not publish.
-// #sample-notice is shown, with the reason that applies, while the standings
-// are fictional samples: for a season nobody qualifies for yet, or for a
-// killer the ranking index does not publish (src/lib/ranking/samples.ts).
+// copy (src/lib/ranking/modes.ts); its pages read the live ranking index.
+// With samples, as on the mode's preview pages, the mode's fallback index
+// fills in the killers the index does not publish, and #sample-notice is
+// shown, with the reason that applies, while the standings are fictional
+// samples: for a season nobody qualifies for yet, or for a killer the ranking
+// index does not publish (src/lib/ranking/samples.ts).
 import { Aside } from '@astrojs/starlight/components';
 import '../styles/killer-banner.css';
 import '../styles/leaderboard-switcher.css';
@@ -25,16 +26,19 @@ interface Props {
   umbrella: string;
   backLabel: string;
   mode?: RankingMode;
+  /** Fill in with fictional sample standings; only where RANKING_SAMPLES allows. */
+  samples?: boolean;
 }
 
-const { umbrella, backLabel, mode } = Astro.props;
+const { umbrella, backLabel, mode, samples = false } = Astro.props;
 const banners = await bannerSources();
 const index = mode ? MODE_RANKING_INDEX : RANKING_INDEX;
 ---
 <div
   id="rankings"
   data-index={index}
-  data-fallback={mode?.fallbackIndex}
+  data-fallback={samples ? mode?.fallbackIndex : undefined}
+  data-samples={samples ? '' : undefined}
   data-umbrella={umbrella}
   data-mode={mode?.format}
   data-banners={JSON.stringify(banners)}
@@ -59,6 +63,7 @@ const index = mode ? MODE_RANKING_INDEX : RANKING_INDEX;
   )}
 
   <div id="sample-notice" hidden>
+    {samples && (<>
     <div data-reason="no-eligible-player">
       <Aside type="caution" title="Fictional sample standings">
         No player meets this season’s eligibility requirements yet. Until one does, the players,
@@ -71,6 +76,7 @@ const index = mode ? MODE_RANKING_INDEX : RANKING_INDEX;
         scores below are made up to show how the leaderboard will look.
       </Aside>
     </div>
+    </>)}
   </div>
 
   <div class="season-bar not-content">

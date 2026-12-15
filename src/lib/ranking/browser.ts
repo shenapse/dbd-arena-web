@@ -16,11 +16,14 @@
 // killer its scope names and use the mode's page copy. Telling the mode needs
 // each publication's current snapshot, so a mode's leaderboard page loads
 // those too, not just the chosen one. A mode's pages read the live ranking
-// index; a mode with a fallback index (symmetric 1v1) also reads the website's
-// fictional one and adds its publication for every killer the live index does
-// not publish, as a sample. A symmetric 1v1 season in progress that no player
-// qualifies for yet shows fictional sample standings instead. Both kinds of
-// sample are marked as such (samples.ts, sample-index.ts).
+// index. Only a page with data-samples, a preview page of a build that may
+// carry them (RANKING_SAMPLES in publications.ts), shows fictional samples:
+// with a fallback index (symmetric 1v1) it also reads the website's fictional
+// one and adds its publication for every killer the live index does not
+// publish, and a symmetric 1v1 season in progress that no player qualifies
+// for yet shows fictional sample standings instead. Both kinds of sample are
+// marked as such (samples.ts, sample-index.ts). Elsewhere an empty board
+// stays empty and an unreadable index is an error to retry.
 import { normalize } from '../balancing/normalize';
 import type { BannerSource } from '../killers/banners';
 import { renderCardHtml, type CardImage } from './cards-html';
@@ -66,6 +69,14 @@ function killerKey(view: LeaderboardView) {
 /** The page's fallback index (modes.ts), if it has one. */
 function fallbackIndex(root: HTMLElement) {
   return root.dataset.fallback ? new URL(root.dataset.fallback, location.href) : undefined;
+}
+
+/**
+ * The view to show for a season: with sample standings for an empty season
+ * on a page that shows samples (data-samples), else as published.
+ */
+function sampled(root: HTMLElement, view: LeaderboardView): Promise<ShownView> | ShownView {
+  return root.dataset.samples === undefined ? { view, sample: false } : withSample(view);
 }
 
 /**
@@ -140,7 +151,7 @@ export function startLeaderboardCards(root: HTMLElement) {
         slot.remove();
         return { shown: false };
       }
-      const shown = await withSample(view);
+      const shown = await sampled(root, view);
       if (signal.aborted) return { shown: false };
       slot.replaceWith(card(choice, id, shown.view, shown.sample));
       return { shown: true, killer: killerKey(view) };
@@ -446,7 +457,7 @@ export function startRankings(root: HTMLElement) {
         const leaderboard = loadLeaderboard(view.data);
         const shown: ShownView = samples.has(choice.publication_id)
           ? { view: leaderboard, sample: 'unpublished' }
-          : await withSample(leaderboard);
+          : await sampled(root, leaderboard);
         if (signal.aborted) return;
         render(view, shown);
       }

@@ -4,8 +4,11 @@
 // whose current season follows the mode's evidence contract (a snapshot's
 // LeaderboardFormat). The killer a publication's scope names stands in for
 // the index label, and the mode supplies the page copy. A mode's pages read the
-// live ranking index (MODE_RANKING_INDEX in ./publications.ts), and a mode with
-// a fallback index fills in the killers the live index does not publish.
+// live ranking index (MODE_RANKING_INDEX in ./publications.ts). On its
+// unlisted preview pages, which only the dev server and browser-test builds
+// carry (RANKING_SAMPLES in ./publications.ts), a mode with a fallback index
+// fills in the killers the live index does not publish, and an empty season
+// shows fictional sample standings (./samples.ts).
 //
 // Imported by the browser (./browser.ts), so it must stay free of build-time
 // imports such as the fixture registry in ./publications.ts.
@@ -13,10 +16,8 @@ import type { LeaderboardFormat } from './snapshot';
 
 export interface RankingMode {
   format: LeaderboardFormat;
-  /** Umbrella page. */
+  /** Published umbrella page, in English; modePages() gives the page set in a locale. */
   path: string;
-  /** Leaderboard page; shows the publication in its ?publication= query. */
-  leaderboardPath: string;
   /** Umbrella page title. */
   title: string;
   /** What the umbrella page lists, for its empty state: "No <noun> have been published yet." */
@@ -31,19 +32,33 @@ export interface RankingMode {
   boardIntroduction(killer: string): string;
   /**
    * The website's fictional index of the mode (./sample-index.ts). The mode's
-   * pages show its publication for every killer the ranking index does not
-   * publish, as a sample.
+   * preview pages show its publication for every killer the ranking index does
+   * not publish, as a sample.
    */
   fallbackIndex?: string;
 }
 
-const SYMMETRIC_PATH = '/preview/leaderboards/1v1-symmetric/';
+/** A mode's pages under one base path: the umbrella page and the leaderboard page. */
+export interface ModePages {
+  /** Umbrella page. */
+  path: string;
+  /** Leaderboard page; shows the publication in its ?publication= query. */
+  leaderboardPath: string;
+}
+
+/**
+ * The pages of a mode under base, by default its published one, prefixed by
+ * the locale (none for English).
+ */
+export function modePages(mode: RankingMode, { base = mode.path, locale }: { base?: string; locale?: string } = {}): ModePages {
+  const path = locale ? `/${locale}${base}` : base;
+  return { path, leaderboardPath: `${path}leaderboard/` };
+}
 
 /** Symmetric 1v1: one publication per killer, each with a single duel board. */
 export const SYMMETRIC_MODE: RankingMode = {
   format: 'symmetric',
-  path: SYMMETRIC_PATH,
-  leaderboardPath: `${SYMMETRIC_PATH}leaderboard/`,
+  path: '/game-modes/1v1-symmetric/leaderboards/',
   title: '1v1 Symmetric Leaderboards',
   noun: '1v1 symmetric rankings',
   backLabel: '← All symmetric 1v1 leaderboards',

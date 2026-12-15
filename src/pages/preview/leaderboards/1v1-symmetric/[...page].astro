@@ -1,0 +1,38 @@
+---
+// Unlisted preview of the symmetric 1v1 leaderboards with fictional samples,
+// built only where RANKING_SAMPLES allows (the dev server and browser-test
+// builds), so deployable builds never contain it:
+//   - /preview/leaderboards/1v1-symmetric/, the umbrella page, and
+//   - /preview/leaderboards/1v1-symmetric/leaderboard/?publication=<ID>.
+// Like the published pages (src/pages/[...locale]/game-modes/1v1-symmetric/
+// leaderboards/) they read the live ranking index, but the mode's fallback
+// index fills in the killers it does not publish and an empty season shows
+// fictional standings, each marked as a sample. Not in the sidebar, not
+// searchable, not indexed (UX structure §5).
+import type { GetStaticPaths } from 'astro';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import IndexLeaderboard from '@components/IndexLeaderboard.astro';
+import IndexLeaderboardCards from '@components/IndexLeaderboardCards.astro';
+import { modePages, SYMMETRIC_MODE } from '../../../../lib/ranking/modes';
+import { RANKING_SAMPLES, UNLISTED_PREVIEW } from '../../../../lib/ranking/publications';
+
+export const getStaticPaths = (() =>
+  RANKING_SAMPLES ? [{ params: { page: undefined } }, { params: { page: 'leaderboard' } }] : []) satisfies GetStaticPaths;
+
+const pages = modePages(SYMMETRIC_MODE, { base: '/preview/leaderboards/1v1-symmetric/' });
+---
+{Astro.params.page === undefined ? (
+  <StarlightPage
+    frontmatter={{
+      title: SYMMETRIC_MODE.title,
+      description: 'Unlisted preview of the symmetric 1v1 leaderboards, with fictional sample standings.',
+      ...UNLISTED_PREVIEW,
+    }}
+  >
+    <IndexLeaderboardCards leaderboard={pages.leaderboardPath} mode={SYMMETRIC_MODE} samples />
+  </StarlightPage>
+) : (
+  <StarlightPage frontmatter={{ title: '1v1 Leaderboard', ...UNLISTED_PREVIEW }}>
+    <IndexLeaderboard umbrella={pages.path} backLabel={SYMMETRIC_MODE.backLabel} mode={SYMMETRIC_MODE} samples />
+  </StarlightPage>
+)}
