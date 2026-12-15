@@ -458,7 +458,7 @@ test.describe('published symmetric 1v1 pages', () => {
     await expect(trapper).toHaveAttribute('aria-current', 'page');
   });
 
-  test('are in the sidebar and linked from the overview, in each locale with an untranslated notice', async ({ page }) => {
+  test('are in the sidebar, not linked from the overview, in each locale with an untranslated notice', async ({ page }) => {
     await page.goto('/game-modes/1v1-symmetric/');
     const sidebar = page.locator('#starlight__sidebar');
     const group = sidebar.locator('details').filter({ has: page.locator(':scope > summary', { hasText: /^\s*1v1 Leaderboards\s*$/ }) });
@@ -468,7 +468,7 @@ test.describe('published symmetric 1v1 pages', () => {
     await expect(group.getByRole('link', { name: 'Trapper' }))
       .toHaveAttribute('href', publishedLeaderboard + '?publication=dbd-1v1-symmetric-trapper');
     await expect(group.locator('xpath=ancestor::details[1]/summary')).toHaveText(/^\s*Leaderboards\s*$/);
-    await expect(page.locator(`.sl-markdown-content a[href="${publishedUmbrella}"]`)).toBeVisible();
+    await expect(page.locator(`.sl-markdown-content a[href="${publishedUmbrella}"]`)).toHaveCount(0);
 
     await page.goto('/ja/game-modes/1v1-symmetric/leaderboards/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
