@@ -56,6 +56,7 @@ Regulations contains:
 
 - One regulation index grouped or filtered by **Active**, **Upcoming**, and **Archived** status.
 - One stable detail page for each published regulation.
+- A leaderboard destination for each regulation whose ranking publication is defined (§5): today DBD 1v1 Symmetric Ranked, with one leaderboard per killer, listed beside the regulation's balancing.
 
 Status is visible on the index, regulation pages, and search results. Upcoming and archived regulations never appear actionable. Regulation pages link to shared policies instead of repeating them.
 
@@ -139,5 +140,7 @@ When a page is unavailable in the selected language, the site shows an explicit 
 ## 5. Publication Boundary
 
 Only destinations with defined, publishable content appear in navigation or the site map. Leaderboards, streaming pages, and other future read-only modules are added only after their publication responsibilities and input contracts are defined; no empty or coming-soon destination is published.
+
+The DBD 1v1 Symmetric Ranked leaderboards meet this bar: the ranking publisher's website kit defines their input contract, and they show only what the publisher's ranking index publishes. A season nobody is eligible for yet shows its empty board and eligibility requirements, never sample or placeholder standings. Other leaderboards stay unlisted previews until their modes reach the same point.
 
 This structure creates no authenticated account, matchmaking, queue, result, moderation, or support destination on the website. Those operations remain external handoffs as defined by `docs/UX-dbd-website.md`.

@@ -20,33 +20,47 @@ served from `/ranking-kit/examples/ranking/index.json`. Like the per-mode previe
 the umbrella page shows one card per publication with its current leaders, and
 each card leads to that publication's leaderboard page at
 `/preview/leaderboards/leaderboard/?publication=<ID>`. Select a season there and
-copy the address to share the selection.
+copy the address to share the selection. The 1v4 preview URLs still use the
+website fixtures.
 
-[/preview/leaderboards/1v1-symmetric/](http://localhost:4321/preview/leaderboards/1v1-symmetric/)
-reads the live ranking index in R2 instead and keeps its symmetric 1v1
-publications, one card per killer, with leaderboard pages at
-`/preview/leaderboards/1v1-symmetric/leaderboard/?publication=<ID>`. To tell
-a publication's game mode, these pages load every publication's current
-snapshot. Where the live data is absent or blank, they show fictional sample
-standings from the [website fixtures](fixtures/ranking/), marked as a sample:
+## Published 1v1 leaderboards
+
+[/game-modes/1v1-symmetric/leaderboards/](http://localhost:4321/game-modes/1v1-symmetric/leaderboards/)
+is published: it is in the sidebar under DBD 1v1 Symmetric Ranked, linked from
+the game mode's overview, searchable and indexed. It reads the live ranking
+index in R2 and keeps its symmetric 1v1 publications, one card per killer,
+with leaderboard pages at
+`/game-modes/1v1-symmetric/leaderboards/leaderboard/?publication=<ID>`. To
+tell a publication's game mode, these pages load every publication's current
+snapshot. They show only what the index publishes: a season nobody is
+eligible for yet shows its empty board and eligibility requirements, and an
+index that cannot be read is an error with a retry button. The pages are in
+English; `/ja/` and `/ko/` copies keep the sidebar in the reader's language
+and say the content is not translated yet.
+
+The dev server and browser-test builds also carry the unlisted
+[/preview/leaderboards/1v1-symmetric/](http://localhost:4321/preview/leaderboards/1v1-symmetric/),
+the same pages with fictional sample standings from the
+[website fixtures](fixtures/ranking/), marked as a sample. Deployable builds
+leave it out, with the fictional index it reads.
 
 - A killer the live index does not publish, or every killer when the index
   cannot be read, gets the fixture's whole publication, served by the site as
   a fictional index at `/ranking-samples/1v1-symmetric/index.json`. Live and
   sample killers are listed together, by name.
-- A live season in progress that no player is eligible for yet, as for
-  The Trapper today, keeps its season and shows the fixture's players,
-  matches and scores. The first eligible player replaces them.
-
-The 1v4 preview URLs still use the website fixtures.
+- A live season in progress that no player is eligible for yet keeps its
+  season and shows the fixture's players, matches and scores. The first
+  eligible player replaces them.
 
 Set `PUBLIC_RANKING_INDEX_URL` before starting Astro or building the site.
-It applies to both the index-wide and the 1v1 pages.
+It applies to both the index-wide and the 1v1 pages. The live index admits
+browser reads from the production origin only: a new origin, such as a custom
+domain, must be agreed with the publisher before the 1v1 pages move to it.
 
 | Environment | Index-wide pages | 1v1 pages |
 | --- | --- | --- |
 | Local (`npm run dev`) | Bundled kit; `PUBLIC_RANKING_INDEX_URL=/ranking/index.json` reads live data through the dev server proxy | Live data through the dev server proxy |
-| Pages preview | Bundled kit | Live index; its CORS policy refuses preview origins, so every killer shows a sample |
+| Pages preview | Bundled kit | Live index; its CORS policy refuses preview origins, so the pages show the load error |
 | Approved production origin `https://dbd-arena-web.pages.dev` | Bundled kit, or `PUBLIC_RANKING_INDEX_URL=https://dbd-data.shena.dev/ranking/index.json` | Live index |
 
 The browser follows index 2.0 and manifest 2.0 paths, then checks the selected
