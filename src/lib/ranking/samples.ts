@@ -1,7 +1,8 @@
 // Fictional standings for a season nobody qualifies for yet. A symmetric 1v1
 // publication can be live in the ranking index before any player meets its
 // eligibility requirements, which leaves its board empty. While its season is
-// in progress, the index-driven pages (./browser.ts) show sample players,
+// in progress, the index-driven preview pages that show samples (data-samples
+// in ./browser.ts, RANKING_SAMPLES in ./publications.ts) show sample players,
 // matches and scores in its place, and say so; the first real row ends the
 // substitution. An ended season keeps its empty board: that is its record.
 //

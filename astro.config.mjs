@@ -216,6 +216,10 @@ export default defineConfig({
                         { label: 'Wraith', translations: { ja: 'レイス', ko: '레이스' }, slug: 'game-modes/1v1-symmetric/balancing/wraith' },
                       ],
                     },
+                    // A page of its own, not a docs entry, so `link`: Starlight
+                    // prefixes the reader's locale, and src/pages/[...locale]/
+                    // builds the page in each one.
+                    { label: 'Leaderboards', translations: { ja: 'リーダーボード', ko: '리더보드' }, link: '/game-modes/1v1-symmetric/leaderboards/' },
                   ],
                 },
               ],

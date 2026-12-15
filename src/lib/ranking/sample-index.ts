@@ -1,7 +1,8 @@
 // The website's fictional symmetric 1v1 ranking index, built from its per-killer
 // fixtures (fixtures/ranking/ranking-snapshot-dbd-1v1-symmetric-*.json) and
 // served at SYMMETRIC_MODE.fallbackIndex (./modes.ts) by
-// src/pages/ranking-samples/1v1-symmetric/[...path].ts. The symmetric 1v1
+// src/pages/ranking-samples/1v1-symmetric/[...path].ts in builds that carry
+// samples (RANKING_SAMPLES in ./publications.ts). The symmetric 1v1 preview
 // pages read the live ranking index first and fall back to this one, killer by
 // killer, for every killer the live index does not publish (./browser.ts).
 //

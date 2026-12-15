@@ -1,7 +1,7 @@
 // Registry of the per-killer leaderboards rendered at build time from fixtures
-// under /preview/leaderboards/. The symmetric 1v1 pages
-// (/preview/leaderboards/1v1-symmetric/) load the ranking index in the browser
-// instead (./modes.ts), like the index-wide pages defined at the end.
+// under /preview/leaderboards/. The symmetric 1v1 pages, published at
+// /game-modes/1v1-symmetric/leaderboards/, load the ranking index in the
+// browser instead (./modes.ts), like the index-wide pages defined at the end.
 //
 // Each fixture game mode is one publication group with an umbrella page and
 // one page per killer:
@@ -164,6 +164,27 @@ export const RANKING_INDEX_IS_SAMPLE = RANKING_INDEX === SAMPLE_RANKING_INDEX;
 const LIVE_RANKING_INDEX = import.meta.env.DEV ? '/ranking/index.json' : 'https://dbd-data.shena.dev/ranking/index.json';
 /** Index the game-mode pages (./modes.ts) read: PUBLIC_RANKING_INDEX_URL, or the live index. */
 export const MODE_RANKING_INDEX: string = import.meta.env.PUBLIC_RANKING_INDEX_URL || LIVE_RANKING_INDEX;
+
+/**
+ * Whether this build carries fictional sample standings: the dev server and
+ * browser-test builds (LEADERBOARD_TEST_FIXTURES=1) do, deployable builds never
+ * do. Samples appear only on the unlisted symmetric 1v1 preview pages
+ * (/preview/leaderboards/1v1-symmetric/), which only such builds contain, and
+ * the fictional index they read (/ranking-samples/1v1-symmetric/). The
+ * published pages show the ranking index as it is: an empty board says no
+ * player is eligible yet, and an unreadable index is an error to retry.
+ */
+export const RANKING_SAMPLES: boolean = import.meta.env.DEV || process.env.LEADERBOARD_TEST_FIXTURES === '1';
+
+/**
+ * Frontmatter shared by the published leaderboard pages: listed in the
+ * sidebar and open to search engines. The pages pick their own pagefind.
+ */
+export const PUBLISHED_LEADERBOARD = {
+  tableOfContents: false,
+  prev: false,
+  next: false,
+} as const;
 
 /** Frontmatter shared by the unlisted preview pages (UX structure §5). */
 export const UNLISTED_PREVIEW = {

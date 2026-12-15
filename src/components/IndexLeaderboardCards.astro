@@ -5,8 +5,9 @@
 // like the umbrella pages of the fixture previews (see
 // src/lib/ranking/browser.ts). With a mode, only that game mode's
 // publications are shown (src/lib/ranking/modes.ts), read from the live
-// ranking index, with the mode's fallback index filling in the killers it does
-// not publish.
+// ranking index. With samples, as on the mode's preview pages, the mode's
+// fallback index fills in the killers the index does not publish and an empty
+// season shows fictional standings (src/lib/ranking/samples.ts).
 import { Aside } from '@astrojs/starlight/components';
 import '../styles/leaderboard-cards.css';
 import '../styles/ranking-seasons.css';
@@ -18,16 +19,19 @@ interface Props {
   /** Leaderboard page the cards lead to. */
   leaderboard: string;
   mode?: RankingMode;
+  /** Fill in with fictional sample standings; only where RANKING_SAMPLES allows. */
+  samples?: boolean;
 }
 
-const { leaderboard, mode } = Astro.props;
+const { leaderboard, mode, samples = false } = Astro.props;
 const portraits = await portraitSources();
 const index = mode ? MODE_RANKING_INDEX : RANKING_INDEX;
 ---
 <div
   id="leaderboards"
   data-index={index}
-  data-fallback={mode?.fallbackIndex}
+  data-fallback={samples ? mode?.fallbackIndex : undefined}
+  data-samples={samples ? '' : undefined}
   data-leaderboard={leaderboard}
   data-mode={mode?.format}
   data-portraits={JSON.stringify(portraits)}
