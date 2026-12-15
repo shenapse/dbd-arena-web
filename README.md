@@ -26,8 +26,8 @@ website fixtures.
 ## Published 1v1 leaderboards
 
 [/game-modes/1v1-symmetric/leaderboards/](http://localhost:4321/game-modes/1v1-symmetric/leaderboards/)
-is published: it is in the sidebar under DBD 1v1 Symmetric Ranked, linked from
-the game mode's overview, searchable and indexed. It reads the live ranking
+is published: it is in the sidebar under Leaderboards → 1v1 Leaderboards, linked
+from the game mode's overview, searchable and indexed. It reads the live ranking
 index in R2 and keeps its symmetric 1v1 publications, one card per killer,
 with leaderboard pages at
 `/game-modes/1v1-symmetric/leaderboards/leaderboard/?publication=<ID>`. To
@@ -37,6 +37,11 @@ eligible for yet shows its empty board and eligibility requirements, and an
 index that cannot be read is an error with a retry button. The pages are in
 English; `/ja/` and `/ko/` copies keep the sidebar in the reader's language
 and say the content is not translated yet.
+
+The sidebar lists one entry per killer under 1v1 Leaderboards, from
+`SYMMETRIC_LEADERBOARD_KILLERS` in `astro.config.mjs`. The sidebar is built
+ahead of time, so that list is kept by hand: add or drop a killer when the
+publisher does.
 
 The dev server and browser-test builds also carry the unlisted
 [/preview/leaderboards/1v1-symmetric/](http://localhost:4321/preview/leaderboards/1v1-symmetric/),
