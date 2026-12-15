@@ -29,7 +29,7 @@ export function sampleIndexFiles(): Record<string, unknown> {
   const deployment = snapshots[0].snapshot.deployment_id;
   const files: Record<string, unknown> = {};
   const publications = snapshots.map(({ snapshot, killer }) => {
-    const { publication_id, label } = snapshot.publication;
+    const { publication_id, label, competition, scope } = snapshot.publication;
     if (snapshot.deployment_id !== deployment) fail(`sample "${publication_id}" is from a different deployment`);
     const dir = `publications/${killer.id}/`;
     if (`${dir}manifest.json` in files) fail(`two samples name the killer "${killer.id}"`);
@@ -44,8 +44,12 @@ export function sampleIndexFiles(): Record<string, unknown> {
       past_seasons: [],
     };
     files[`${dir}snapshot.json`] = snapshot;
-    return { publication_id, label, manifest_path: `${dir}manifest.json` };
+    return {
+      publication_id, label, competition_id: competition.id,
+      scope: scope.map(({ category, value }) => ({ category_id: category.id, value_id: value.id })),
+      manifest_path: `${dir}manifest.json`,
+    };
   });
-  files['index.json'] = { index_version: '2.0', deployment_id: deployment, publications };
+  files['index.json'] = { index_version: '3.0', deployment_id: deployment, publications };
   return files;
 }

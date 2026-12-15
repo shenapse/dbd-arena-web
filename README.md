@@ -49,8 +49,11 @@ It applies to both the index-wide and the 1v1 pages.
 | Pages preview | Bundled kit | Live index; its CORS policy refuses preview origins, so every killer shows a sample |
 | Approved production origin `https://dbd-arena-web.pages.dev` | Bundled kit, or `PUBLIC_RANKING_INDEX_URL=https://dbd-data.shena.dev/ranking/index.json` | Live index |
 
-The browser follows index 2.0 and manifest 2.0 paths, then checks the selected
-snapshot against the bundled schemas and manifest. It supports snapshots 1.0,
+The browser follows index 3.0 or 2.0 and manifest 2.0 paths, then checks the
+selected snapshot against the bundled schemas and manifest. With index 3.0, it
+also checks the snapshot's competition and scope IDs against the index entry.
+Index 2.0 is still read because a cache can serve it during the 3.0 rollout.
+It supports snapshots 1.0,
 1.1, 2.0 and 3.0. Unknown extensions and evidence formats retain base standings.
 When visible, the leaderboard page rechecks the index and manifest every five minutes and
 on return to the tab. A failed refresh keeps the selected season’s last valid

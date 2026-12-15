@@ -25,7 +25,7 @@ Download it again when the contract changes.
 
 ## Load a season
 
-1. Build the publication menu from index `2.0` alone. For each entry in
+1. Build the publication menu from index `3.0` alone. For each entry in
    `publications`, show `label` as plain text and use `publication_id` as
    the selection key. Keep the supplied order. An empty list means there is
    nothing published yet. Fetch only the chosen entry's `manifest_path`.
@@ -53,7 +53,7 @@ async function readJson(url) {
 async function preview(indexPath, seasonId) {
   const indexUrl = new URL(indexPath, location.href)
   const index = await readJson(indexUrl)
-  console.table(index.publications, ["publication_id", "label"])
+  console.table(index.publications, ["publication_id", "label", "competition_id"])
   const publication = index.publications[0]
   if (!publication) return null
 
@@ -78,10 +78,29 @@ then match the snapshot's season, generation time and version against the
 or snapshot. The [public schemas](ranking-system-data-schema.md#9-current-limits)
 describe file shapes. Cross-file checks require the loader.
 
-During rollout, cached index `1.0` entries have no label. If supporting that
-version, use each current snapshot's `publication.label` as a fallback.
-Labels can change independently of IDs. Never parse a label to infer killer
-or format. Read structured scope from the selected snapshot.
+### Group publications by game mode
+
+The production and preview deployments use `dbd-1v1-symmetric` for symmetric
+1v1 and `killer` for its killer category. Match the full IDs. Never split an
+ID or parse a label. For example, with the index already loaded:
+
+```js
+const duels = index.publications
+  .filter(entry => entry.competition_id === "dbd-1v1-symmetric")
+  .map(entry => ({
+    publication: entry,
+    killerId: entry.scope.find(item => item.category_id === "killer")?.value_id
+  }))
+```
+
+Keep unknown competitions in a general list until their mapping is defined.
+An empty scope covers the whole competition. When loading a season, check
+its competition and scope IDs against the index as described in the
+[cross-file rules](ranking-system-data-schema.md#81-locating-snapshots).
+
+During rollout, a cached `2.0` index can still supply a flat menu using
+`label`. Enable grouping once `3.0` arrives. Index `1.0` lacks labels too.
+Keep version checks separate for the index, manifest and snapshot.
 
 ## Render the snapshot
 

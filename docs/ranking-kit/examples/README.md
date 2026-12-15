@@ -4,7 +4,7 @@
 
 Start at [the fixture index](ranking/index.json) to exercise the
 [website loading flow](../ranking-website-integration.md#load-a-season).
-This fictional Wraith publication uses index `2.0`, manifest `2.0`,
+This fictional Wraith publication uses index `3.0`, manifest `2.0`,
 snapshot `3.0` and DBD extension `1.1`. The publication ID differs from
 the folder name. Follow the supplied paths.
 
@@ -22,7 +22,7 @@ the same origin.
 
 | Selection | Expected rendering |
 |---|---|
-| Publication menu | The index supplies “The Wraith · 1v1” before any manifest or snapshot loads. |
+| Publication menu | The index places “The Wraith · 1v1” in the 1v1 group with killer ID `wraith` before any manifest or snapshot loads. |
 | Current season | Autumn 2026 has no end time. Two distinct players named Echo tie for first. 月 is third with zero wins. Each Echo has three duels against two opponents. One duel has an unknown time. |
 | Past season | Summer 2026 has an end time and an empty board. Keep the season and board headings visible. |
 
