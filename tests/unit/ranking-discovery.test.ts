@@ -47,6 +47,36 @@ it.each([
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
+it('reads a 2.0 index that a cache still serves during the 3.0 rollout', async () => {
+  const legacy = { ...index, index_version: '2.0', publications: index.publications.map(
+    ({ competition_id: _, scope: __, ...entry }) => entry) };
+  serve(legacy, manifest, current);
+  const [publication] = await discover(url, signal);
+  expect(publication.competition_id).toBeUndefined();
+  const [latest] = await seasons(publication, signal);
+  expect((await loadSeason(publication, latest, signal)).boards[0].rows).toHaveLength(3);
+});
+
+it.each([
+  { ...index, publications: index.publications.map(({ scope: _, ...entry }) => entry) },
+  { ...index, publications: index.publications.map(({ competition_id: _, ...entry }) => entry) },
+])('rejects a 3.0 index entry without its grouping IDs', async file => {
+  serve(file);
+  await expect(discover(url, signal)).rejects.toThrow();
+});
+
+it.each([
+  { competition_id: 'other' },
+  { scope: [] },
+  { scope: [{ category_id: 'killer', value_id: 'other' }] },
+  { scope: [{ category_id: 'other', value_id: 'wraith' }] },
+])('rejects a snapshot whose competition or scope differs from the index entry', async patch => {
+  serve({ ...index, publications: [{ ...index.publications[0], ...patch }] }, manifest, current);
+  const [publication] = await discover(url, signal);
+  const [latest] = await seasons(publication, signal);
+  await expect(loadSeason(publication, latest, signal)).rejects.toThrow('competition and scope');
+});
+
 it.each([
   { ...manifest, manifest_version: '9.0' },
   { ...manifest, deployment_id: 'other' },

@@ -1,10 +1,14 @@
 {
-  "index_version": "2.0",
+  "index_version": "3.0",
   "deployment_id": "website-preview",
   "publications": [
     {
       "publication_id": "pub-42",
       "label": "The Wraith · 1v1",
+      "competition_id": "dbd-1v1-symmetric",
+      "scope": [
+        {"category_id": "killer", "value_id": "wraith"}
+      ],
       "manifest_path": "publications/wraith/manifest.json"
     }
   ]

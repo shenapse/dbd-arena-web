@@ -101,7 +101,7 @@ test('uses opaque IDs, preserves menu order and fetches only the selected public
     const response = await route.fetch();
     const index = await response.json();
     index.publications.unshift({ publication_id: 'PUB-42', label: '<b>Sample</b>',
-      manifest_path: 'other/manifest.json' });
+      competition_id: 'other', scope: [], manifest_path: 'other/manifest.json' });
     await route.fulfill({ json: index });
   });
   await page.goto(preview + '?publication=pub-42');
@@ -221,8 +221,9 @@ async function serveLive(page: Page, files: LiveFiles | null) {
 /** Adds a publication of the snapshot to the live index, under publications/<dir>/. */
 function publish(files: LiveFiles, dir: string, snapshot: any) {
   snapshot.deployment_id = (files['index.json'] as any).deployment_id;
-  const id = snapshot.publication.publication_id as string;
-  (files['index.json'] as any).publications.push({ publication_id: id, label: snapshot.publication.label,
+  const { publication_id: id, label, competition, scope } = snapshot.publication;
+  (files['index.json'] as any).publications.push({ publication_id: id, label, competition_id: competition.id,
+    scope: scope.map(({ category, value }: any) => ({ category_id: category.id, value_id: value.id })),
     manifest_path: `publications/${dir}/manifest.json` });
   files[`publications/${dir}/manifest.json`] = {
     manifest_version: '2.0', deployment_id: snapshot.deployment_id, publication_id: id,

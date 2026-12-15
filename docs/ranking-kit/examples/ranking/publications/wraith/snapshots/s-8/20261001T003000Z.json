@@ -7,19 +7,19 @@
     "label": "The Wraith · 1v1",
     "description": "Fictional leaderboard for duels with The Wraith.",
     "competition": {
-      "id": "c-5",
+      "id": "dbd-1v1-symmetric",
       "label": "Symmetric 1v1",
       "description": "Both players take both roles with the same killer. The first to win two rounds wins the duel."
     },
     "scope": [
       {
         "category": {
-          "id": "k",
+          "id": "killer",
           "label": "Killer",
           "description": "Character used by both players."
         },
         "value": {
-          "id": "v-8",
+          "id": "wraith",
           "label": "The Wraith",
           "description": "Both players use The Wraith when playing killer."
         }

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ranking Index - public format 3.0",
+  "description": "Publication navigation and grouping. See ranking-system-data-schema.md Section 8.1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["index_version", "deployment_id", "publications"],
+  "properties": {
+    "index_version": { "const": "3.0" },
+    "deployment_id": { "$ref": "ranking-index-2.0.schema.json#/properties/deployment_id" },
+    "publications": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/RankingIndexEntry" }
+    }
+  },
+  "$defs": {
+    "RankingIndexEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["publication_id", "label", "competition_id", "scope", "manifest_path"],
+      "properties": {
+        "publication_id": { "$ref": "ranking-index-2.0.schema.json#/$defs/RankingIndexEntry/properties/publication_id" },
+        "label": { "$ref": "ranking-index-2.0.schema.json#/$defs/RankingIndexEntry/properties/label" },
+        "competition_id": { "$ref": "ranking-snapshot-2.0.schema.json#/$defs/PublicId" },
+        "scope": {
+          "description": "Unique by category_id. Empty means the whole competition.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["category_id", "value_id"],
+            "properties": {
+              "category_id": { "$ref": "ranking-snapshot-2.0.schema.json#/$defs/PublicId" },
+              "value_id": { "$ref": "ranking-snapshot-2.0.schema.json#/$defs/PublicId" }
+            }
+          }
+        },
+        "manifest_path": { "$ref": "ranking-index-2.0.schema.json#/$defs/RankingIndexEntry/properties/manifest_path" }
+      }
+    }
+  }
+}

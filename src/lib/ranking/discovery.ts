@@ -3,16 +3,30 @@
 import Ajv from 'ajv/dist/2020.js';
 import { indexBy, readSymmetricFacts, type RankingSnapshot, type DbdEligibility } from './snapshot';
 
+/** A competition or scope pair by ID, as index 3.0 groups publications. */
+export interface ScopeId {
+  category_id: string;
+  value_id: string;
+}
+
 export interface Publication {
   publication_id: string;
   label: string;
+  /** Since index 3.0. Absent in a 2.0 index, which a cache can still serve during rollout. */
+  competition_id?: string;
+  /** Since index 3.0, in the snapshot's scope order. Empty covers the whole competition. */
+  scope?: ScopeId[];
   manifest_path: string;
 }
 
 interface Index {
+  index_version: string;
   deployment_id: string;
   publications: Publication[];
 }
+
+/** Index versions this site reads. Each has its checked-in kit schema. */
+const INDEX_VERSIONS = ['2.0', '3.0'];
 
 export interface Entry {
   generated_at: string;
@@ -65,7 +79,11 @@ async function read(url: URL, signal: AbortSignal): Promise<unknown> {
 }
 
 export async function discover(url: URL, signal: AbortSignal) {
-  const index = validate<Index>('ranking-index-2.0', await read(url, signal));
+  const file = await read(url, signal);
+  const version = (file as Partial<Index> | null)?.index_version;
+  requireValid(typeof version === 'string' && INDEX_VERSIONS.includes(version),
+    'Unsupported ranking index version ' + version + '.');
+  const index = validate<Index>('ranking-index-' + version, file);
   indexBy(index.publications, p => p.publication_id, 'publication');
   return index.publications.map(p => ({
     ...p, deployment: index.deployment_id, url: relative(p.manifest_path, url),
@@ -99,6 +117,12 @@ function checkIdentity(data: RankingSnapshot, choice: Choice, entry: Entry) {
     season.season_id === entry.season.season_id && season.label === entry.season.label &&
     season.starts_at === entry.season.starts_at && season.ends_at === entry.season.ends_at,
     'Snapshot does not match the selected publication and season.');
+  // Index 3.0 cross-file rule: the snapshot's competition and scope match the entry, in order.
+  const { competition, scope } = data.publication;
+  requireValid(choice.competition_id === undefined || (competition.id === choice.competition_id &&
+    scope.length === choice.scope?.length && scope.every(({ category, value }, i) =>
+      category.id === choice.scope?.[i].category_id && value.id === choice.scope?.[i].value_id)),
+    'Snapshot does not match the competition and scope of the index.');
 }
 
 function resolveSnapshot(data: RankingSnapshot, url: URL) {
