@@ -1,0 +1,26 @@
+---
+// One published symmetric 1v1 leaderboard, at
+// /game-modes/1v1-symmetric/leaderboards/leaderboard/?publication=<publication ID>,
+// titled by its killer. Its killer strip offers the symmetric 1v1
+// publications only and leads back to ./index.astro. Locales as there; the
+// page is left out of site search, since it is blank until a publication is
+// chosen.
+import type { GetStaticPaths } from 'astro';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import IndexLeaderboard from '@components/IndexLeaderboard.astro';
+import { LOCALE_PREFIXES } from '../../../../../lib/docs/ids';
+import { modePages, SYMMETRIC_MODE } from '../../../../../lib/ranking/modes';
+import { PUBLISHED_LEADERBOARD } from '../../../../../lib/ranking/publications';
+
+export const getStaticPaths = (() =>
+  [undefined, ...LOCALE_PREFIXES].map((locale) => ({ params: { locale } }))) satisfies GetStaticPaths;
+
+const { locale } = Astro.params;
+const pages = modePages(SYMMETRIC_MODE, { locale });
+---
+<StarlightPage
+  frontmatter={{ title: '1v1 Leaderboard', ...PUBLISHED_LEADERBOARD, pagefind: false }}
+  isFallback={locale !== undefined}
+>
+  <IndexLeaderboard umbrella={pages.path} backLabel={SYMMETRIC_MODE.backLabel} mode={SYMMETRIC_MODE} />
+</StarlightPage>

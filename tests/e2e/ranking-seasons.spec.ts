@@ -363,3 +363,98 @@ test.describe('symmetric 1v1 pages', () => {
     await expect(notice).toBeHidden();
   });
 });
+
+// The published symmetric 1v1 pages read the same live index as the preview
+// pages above but never show fictional samples: only what the index publishes,
+// an empty board for a season nobody is eligible for yet, and an error to
+// retry when the index cannot be read.
+const publishedUmbrella = '/game-modes/1v1-symmetric/leaderboards/';
+const publishedLeaderboard = publishedUmbrella + 'leaderboard/';
+
+test.describe('published symmetric 1v1 pages', () => {
+  // Browser-test builds serve the fictional index too, so a published page
+  // that reached for it would find it.
+  let sampleReads: string[];
+  test.beforeEach(async ({ page }) => {
+    sampleReads = [];
+    page.on('request', req => {
+      if (req.url().includes('/ranking-samples/')) sampleReads.push(req.url());
+    });
+    await serveLive(page, kitFiles());
+  });
+  test.afterEach(() => expect(sampleReads).toEqual([]));
+
+  test('list only the published killers, open to search engines, leading to their leaderboard and back', async ({ page }) => {
+    await page.goto(publishedUmbrella);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('1v1 Symmetric Leaderboards');
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    const cards = page.locator('#cards .lb-card');
+    await expect(cards.locator('.lb-card__title')).toHaveText(['The Wraith']);
+    await expect(page.locator('#status')).toBeEmpty();
+    await expect(cards.locator('.lb-card__sample')).toHaveCount(0);
+
+    await cards.first().click();
+    await expect(page).toHaveURL(/\/game-modes\/1v1-symmetric\/leaderboards\/leaderboard\/\?publication=pub-42&season=s-3$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Wraith 1v1 Leaderboard');
+    await expect(page.locator('#publications a')).toHaveText(['All', 'The Wraith']);
+    await expect(page.locator('#sample-notice [data-reason]')).toHaveCount(0);
+    await expect(page.locator('#standings .standing__display-name:visible')).toHaveText(['Echo', 'Echo', '月']);
+    await page.getByRole('link', { name: '← All symmetric 1v1 leaderboards' }).click();
+    await expect(page).toHaveURL(new RegExp(publishedUmbrella + '$'));
+  });
+
+  test('a season without eligible players shows its empty board, not samples', async ({ page }) => {
+    const files = kitFiles();
+    const trapper = publish(files, 'trapper', JSON.parse(readFileSync('tests/fixtures/ranking-snapshot-live-trapper-empty.json', 'utf8')));
+    await serveLive(page, files);
+    await page.goto(publishedUmbrella);
+    const cards = page.locator('#cards .lb-card');
+    await expect(cards.locator('.lb-card__title')).toHaveText(['The Wraith', 'The Trapper']);
+    const card = cards.filter({ hasText: 'The Trapper' });
+    await expect(card.locator('.lb-card__season')).toHaveText('Season 0');
+    await expect(card.locator('.lb-card__empty')).toContainText('meet the eligibility requirements yet');
+    await expect(card.locator('.lb-card__sample')).toHaveCount(0);
+    await expect(card.locator('.lb-card__display-name')).toHaveCount(0);
+
+    await card.click();
+    await expect(page).toHaveURL(new RegExp(`publication=${trapper}`));
+    const board = page.locator('#standings');
+    await expect(board.locator('.ranking__meta').first()).toContainText('Season 0 · In progress');
+    await expect(board).toContainText('meet the eligibility requirements in this snapshot');
+    await expect(board.locator('.standing__display-name')).toHaveCount(0);
+    await expect(page.locator('#sample-notice')).toBeHidden();
+  });
+
+  test('an unavailable index is an error to retry, not samples', async ({ page }) => {
+    await serveLive(page, null);
+    await page.goto(publishedUmbrella);
+    await expect(page.locator('#status')).toHaveText('Could not load the rankings. Please retry.');
+    await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+    await expect(page.locator('#cards .lb-card')).toHaveCount(0);
+
+    await page.goto(publishedLeaderboard);
+    await expect(page.locator('#status')).toHaveText('Could not load these rankings. Please retry.');
+    await expect(page.locator('#standings')).toBeEmpty();
+
+    await serveLive(page, kitFiles());
+    await page.getByRole('button', { name: 'Retry' }).click();
+    await expect(page.locator('#standings')).toContainText('Autumn 2026');
+  });
+
+  test('are in the sidebar and linked from the overview, in each locale with an untranslated notice', async ({ page }) => {
+    await page.goto('/game-modes/1v1-symmetric/');
+    await expect(page.locator(`#starlight__sidebar a[href="${publishedUmbrella}"]`)).toHaveText('Leaderboards');
+    await expect(page.locator(`.sl-markdown-content a[href="${publishedUmbrella}"]`)).toBeVisible();
+
+    await page.goto('/ja/game-modes/1v1-symmetric/leaderboards/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+    await expect(page.getByText('このコンテンツはまだ日本語訳がありません。')).toBeVisible();
+    await expect(page.locator('#starlight__sidebar [aria-current="page"]')).toHaveText('リーダーボード');
+    await expect(page.locator('#cards .lb-card a').first())
+      .toHaveAttribute('href', '/ja/game-modes/1v1-symmetric/leaderboards/leaderboard/?publication=pub-42');
+    await page.locator('#cards .lb-card').first().click();
+    await expect(page).toHaveURL(/\/ja\/game-modes\/1v1-symmetric\/leaderboards\/leaderboard\/\?publication=pub-42/);
+    await page.locator('#publications').getByRole('link', { name: 'All' }).click();
+    await expect(page).toHaveURL(/\/ja\/game-modes\/1v1-symmetric\/leaderboards\/$/);
+  });
+});
