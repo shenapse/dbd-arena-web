@@ -7,6 +7,27 @@ import { DISCORD_INVITE, DISCORD_CLOSED_MESSAGE } from './src/constants.ts';
 // placeholder. Final branding is a website-design decision (UX §7.1).
 const SERVICE_NAME = 'DBD Arena';
 
+// The killers the live ranking index publishes 1v1 symmetric leaderboards for,
+// each listed in the sidebar under Leaderboards → 1v1 Leaderboards. Kept by
+// hand: add or drop a killer when the publisher does. The sidebar is built
+// ahead of time, so it cannot follow the index as the umbrella page does, and
+// a stale entry only leads to the page's "Publication unavailable" notice.
+// Publication IDs are the publisher's (dbd-1v1-symmetric-<id>).
+const SYMMETRIC_LEADERBOARDS = '/game-modes/1v1-symmetric/leaderboards/';
+const SYMMETRIC_LEADERBOARD_KILLERS = [
+  { id: 'blight', label: 'Blight', translations: { ja: 'ブライト', ko: '블라이트' } },
+  { id: 'cannibal', label: 'Cannibal', translations: { ja: 'カニバル', ko: '카니발' } },
+  { id: 'clown', label: 'Clown', translations: { ja: 'クラウン', ko: '클라운' } },
+  { id: 'demogorgon', label: 'Demogorgon', translations: { ja: 'デモゴルゴン', ko: '데모고르곤' } },
+  { id: 'doctor', label: 'Doctor', translations: { ja: 'ドクター', ko: '닥터' } },
+  { id: 'nightmare', label: 'Nightmare', translations: { ja: 'ナイトメア', ko: '나이트메어' } },
+  { id: 'oni', label: 'Oni', translations: { ja: '鬼', ko: '오니' } },
+  { id: 'pig', label: 'Pig', translations: { ja: 'ピッグ', ko: '피그' } },
+  { id: 'trapper', label: 'Trapper', translations: { ja: 'トラッパー', ko: '트래퍼' } },
+  { id: 'wesker', label: 'Wesker', translations: { ja: 'ウェスカー', ko: '웨스커' } },
+  { id: 'wraith', label: 'Wraith', translations: { ja: 'レイス', ko: '레이스' } },
+];
+
 export default defineConfig({
   // Browser-test builds (npm run test:e2e) add fixture pages, so they go to
   // their own directory and never end up in a deployable dist/.
@@ -216,10 +237,6 @@ export default defineConfig({
                         { label: 'Wraith', translations: { ja: 'レイス', ko: '레이스' }, slug: 'game-modes/1v1-symmetric/balancing/wraith' },
                       ],
                     },
-                    // A page of its own, not a docs entry, so `link`: Starlight
-                    // prefixes the reader's locale, and src/pages/[...locale]/
-                    // builds the page in each one.
-                    { label: 'Leaderboards', translations: { ja: 'リーダーボード', ko: '리더보드' }, link: '/game-modes/1v1-symmetric/leaderboards/' },
                   ],
                 },
               ],
@@ -295,6 +312,27 @@ export default defineConfig({
                     },
                   ],
                 },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Leaderboards',
+          translations: { ja: 'リーダーボード', ko: '리더보드' },
+          items: [
+            {
+              label: '1v1 Leaderboards',
+              translations: { ja: '1v1 リーダーボード', ko: '1v1 리더보드' },
+              items: [
+                // Pages of their own, not docs entries, so `link`: Starlight
+                // prefixes the reader's locale, and src/pages/[...locale]/
+                // builds the pages in each one.
+                { label: 'Overview', translations: { ja: 'リーダーボード一覧', ko: '개요' }, link: SYMMETRIC_LEADERBOARDS },
+                ...SYMMETRIC_LEADERBOARD_KILLERS.map(({ id, label, translations }) => ({
+                  label,
+                  translations,
+                  link: `${SYMMETRIC_LEADERBOARDS}leaderboard/?publication=dbd-1v1-symmetric-${id}`,
+                })),
               ],
             },
           ],

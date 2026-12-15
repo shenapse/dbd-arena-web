@@ -56,7 +56,7 @@ Regulations contains:
 
 - One regulation index grouped or filtered by **Active**, **Upcoming**, and **Archived** status.
 - One stable detail page for each published regulation.
-- A leaderboard destination for each regulation whose ranking publication is defined (§5): today DBD 1v1 Symmetric Ranked, with one leaderboard per killer, listed beside the regulation's balancing.
+- A leaderboard destination for each regulation whose ranking publication is defined (§5): today DBD 1v1 Symmetric Ranked, with one leaderboard per killer. The sidebar gathers them in a top-level **Leaderboards** section, one umbrella group per game mode (today **1v1 Leaderboards**) holding its overview and one entry per killer.
 
 Status is visible on the index, regulation pages, and search results. Upcoming and archived regulations never appear actionable. Regulation pages link to shared policies instead of repeating them.
 
