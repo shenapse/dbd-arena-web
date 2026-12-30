@@ -1,0 +1,21 @@
+killer: the_hillbilly
+notes:
+  en: "Killer win condition: 9 hook stages."
+  ja: キラー勝利条件：9フックステージ。
+maps:
+  whitelist:
+    - blood_lodge
+power_addons:
+  blacklist:
+    - apex_muffler
+    - lo_pro_chains
+survivor:
+  perks:
+    blacklist:
+      - better_than_new
+      - bite_the_bullet
+      - clean_break
+      - counterforce
+      - detective_s_hunch
+      - empathic_connection
+      - quick_and_quiet

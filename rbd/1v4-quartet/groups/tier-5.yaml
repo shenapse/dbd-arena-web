@@ -1,0 +1,143 @@
+# The usual rules for this tier. A killer that is allowed more has an exception (except) here;
+# a killer that is allowed less has the extra bans in killers/<killer>.yaml.
+
+group: tier-5
+killer:
+  perks:
+    blacklist:
+      - all_shaking_thunder
+      - slug: coulrophobia
+        except:
+          - killer: the_doctor
+          - killer: the_cannibal
+      - dark_arrogance
+      - discordance
+      - dominance
+      - slug: forced_hesitation
+        except:
+          - killer: the_doctor
+          - killer: the_cannibal
+      - game_afoot
+      - slug: genetic_limits
+        except:
+          - killer: the_dredge
+      - hex_devour_hope
+      - slug: hex_pentimento
+        except:
+          - killer: the_wraith
+          - killer: the_doctor
+          - killer: the_cannibal
+      - slug: hex_wretched_fate
+        except:
+          - killer: the_dredge
+      - slug: hysteria
+        except:
+          - killer: the_cannibal
+      - iron_grasp
+      - iron_maiden
+      - knock_out
+      - slug: make_your_choice
+        except:
+          - killer: the_shape
+      - slug: merciless_storm
+        except:
+          - killer: the_dredge
+      - mindbreaker
+      - ravenous
+      - scourge_hook_monstrous_shrine
+      - slug: secret_project
+        except:
+          - killer: the_doctor
+          - killer: the_cannibal
+          - killer: the_pig
+      - whispers
+survivor:
+  perks:
+    blacklist:
+      - adrenaline
+      - slug: bada_bada_boom
+        except:
+          - killer: the_dredge
+          - killer: the_shape
+      - slug: balanced_landing
+        except:
+          - killer: the_shape
+      - slug: better_than_new
+        except:
+          - killer: the_pig
+      - boil_over
+      - botany_knowledge
+      - champion_of_light
+      - slug: chemical_trap
+        except:
+          - killer: the_dredge
+          - killer: the_shape
+      - slug: clean_break
+        except:
+          - killer: the_dredge
+      - slug: corrective_action
+        except:
+          - killer: the_wraith
+          - killer: the_doctor
+      - dead_hard
+      - deadline
+      - deception
+      - deliverance
+      - desperate_measures
+      - diversion
+      - do_no_harm
+      - slug: empathic_connection
+        except:
+          - killer: the_dredge
+          - killer: the_shape
+      - slug: finesse
+        except:
+          - killer: the_dredge
+      - flow_state
+      - for_the_people
+      - friendly_competition
+      - inner_strength
+      - leader
+      - lightweight
+      - slug: lithe
+        except:
+          - killer: the_dredge
+      - made_for_this
+      - mettle_of_man
+      - slug: mirrored_illusion
+        except:
+          - killer: the_dredge
+          - killer: the_ghost_face
+      - no_one_left_behind
+      - overcome
+      - slug: parental_guidance
+        except:
+          - killer: the_shape
+      - plot_twist
+      - slug: potential_energy
+        except:
+          - killer: the_dredge
+      - rapid_response
+      - red_herring
+      - road_life
+      - slug: rookie_spirit
+        except:
+          - killer: the_wraith
+      - second_wind
+      - self_care
+      - small_game
+      - smash_hit
+      - spine_chill
+      - sprint_burst
+      - slug: teamwork_collective_stealth
+        except:
+          - killer: the_ghost_face
+      - slug: tenacity
+        except:
+          - killer: the_dredge
+      - unbreakable
+      - we_ll_make_it
+      - will_to_live
+  items:
+    blacklist:
+      - ranger_med_kit

@@ -1,0 +1,37 @@
+killer: the_dark_lord
+notes:
+  en: "Killer win condition: 10 hook stages."
+  ja: キラー勝利条件：10フックステージ。
+maps:
+  whitelist:
+    - wretched_shop
+power_addons:
+  whitelist:
+    - blood_filled_goblet
+    - cerberus_talon
+    - clock_tower_gear
+    - force_of_echo
+    - killer_doll
+    - lapis_lazuli
+    - magical_ticket
+    - moonstone_necklace
+    - pocket_watch_dark_lord
+    - ruby_circlet
+    - sunglasses
+    - sylpth_feather
+    - traveler_s_hat
+    - white_wolf_medallion
+    - winged_boots
+killer_perks:
+  blacklist:
+    - furtive_chase
+    - hysteria
+survivor:
+  perks:
+    blacklist:
+      - blood_pact
+      - champion_of_light
+      - dead_hard
+      - diversion
+      - iron_will
+      - repressed_alliance

@@ -1,0 +1,28 @@
+killer: the_unknown
+notes:
+  en: "Killer win condition: 8 hook stages."
+  ja: キラー勝利条件：8フックステージ。
+maps:
+  whitelist:
+    - ormond_lake_mine
+power_addons:
+  whitelist:
+    - b_movie_poster
+    - blurry_photo
+    - device_of_undisclosed_origin
+    - discarded_milk_carton
+    - footprint_cast
+    - front_page_article
+    - homemade_mask
+    - last_known_recording
+    - notebook_of_theories
+    - obscure_game_cartridge
+    - punctured_eyeball
+    - rabbit_s_foot
+    - serum_vial
+    - sketch_attempt
+    - slashed_backpack
+    - victim_s_map
+killer_perks:
+  blacklist:
+    - make_your_choice

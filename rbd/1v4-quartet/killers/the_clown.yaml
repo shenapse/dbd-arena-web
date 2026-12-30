@@ -1,0 +1,28 @@
+killer: the_clown
+notes:
+  en: "Killer win condition: 10 hook stages."
+  ja: キラー勝利条件：10フックステージ。
+maps:
+  whitelist:
+    - wrecker_s_yard
+power_addons:
+  ban_rarities:
+    - ultra_rare
+  blacklist:
+    - cigar_box
+killer_perks:
+  blacklist:
+    - make_your_choice
+    - merciless_storm
+    - secret_project
+survivor:
+  perks:
+    blacklist:
+      - balanced_landing
+      - better_than_new
+      - corrective_action
+      - dance_with_me
+      - deception
+      - iron_will
+      - lithe
+      - no_one_left_behind

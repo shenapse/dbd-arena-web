@@ -1,0 +1,22 @@
+killer: the_cenobite
+notes:
+  en: "Killer win condition: 9 hook stages."
+  ja: キラー勝利条件：9フックステージ。
+maps:
+  whitelist:
+    - dead_dawg_saloon
+power_addons:
+  ban_rarities:
+    - ultra_rare
+  blacklist:
+    - greasy_black_lens
+    - original_pain
+survivor:
+  perks:
+    blacklist:
+      - bada_bada_boom
+      - fixated
+  items:
+    blacklist:
+      - chinese_firecracker
+      - sport_flashlight

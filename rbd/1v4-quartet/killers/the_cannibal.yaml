@@ -1,0 +1,20 @@
+killer: the_cannibal
+notes:
+  en: "Killer win condition: 8 hook stages. Survivors may not bring any perks."
+  ja: キラー勝利条件：8フックステージ。サバイバーはパークを装備できません。
+maps:
+  whitelist:
+    - dead_dawg_saloon
+power_addons:
+  blacklist:
+    - light_chassis
+team_constraints:
+  max_perks_per_survivor: 0
+killer_perks:
+  blacklist:
+    - agitation
+survivor:
+  items:
+    blacklist:
+      - chinese_firecracker
+      - sport_flashlight

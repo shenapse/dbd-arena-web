@@ -1,0 +1,35 @@
+killer: the_ghoul
+notes:
+  en: "Killer win condition: 10 hook stages."
+  ja: キラー勝利条件：10フックステージ。
+maps:
+  whitelist:
+    - ormond_lake_mine
+power_addons:
+  whitelist:
+    - amon_s_necktie
+    - anteiku_apron
+    - aogiri_tree_robe
+    - blood_stained_handkerchief
+    - broken_chain
+    - fresh_coffee
+    - hide_s_headphones
+    - hinami_s_umbrella
+    - kaneki_s_satchel
+    - kaneki_s_wallet
+    - mado_s_glove
+    - red_spider_lily
+    - taiyaki
+    - the_black_goat_s_egg
+killer_perks:
+  blacklist:
+    - hex_crowd_control
+survivor:
+  perks:
+    blacklist:
+      - desperate_measures
+      - diversion
+      - finesse
+      - inner_strength
+      - leader
+      - sprint_burst

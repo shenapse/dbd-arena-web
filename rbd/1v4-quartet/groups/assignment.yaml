@@ -1,0 +1,60 @@
+# Tiers follow the strength of each killer's power, not differences in perk rules.
+# They are not shown to players (visibility.show_groups in manifest.yaml).
+
+groups:
+  - slug: tier-1
+    name:
+      en: Tier 1
+      ja: ティア1
+  - slug: tier-2
+    name:
+      en: Tier 2
+      ja: ティア2
+  - slug: tier-3
+    name:
+      en: Tier 3
+      ja: ティア3
+  - slug: tier-4
+    name:
+      en: Tier 4
+      ja: ティア4
+  - slug: tier-5
+    name:
+      en: Tier 5
+      ja: ティア5
+exclusive:
+  - - tier-1
+    - tier-2
+    - tier-3
+    - tier-4
+    - tier-5
+assignments:
+  tier-1:
+    - the_nurse
+    - the_blight
+  tier-2:
+    - the_hillbilly
+    - the_spirit
+    - the_dark_lord
+    - the_ghoul
+    - the_slasher
+  tier-3:
+    - the_nightmare
+    - the_artist
+    - the_oni
+    - the_clown
+    - the_mastermind
+  tier-4:
+    - the_cenobite
+    - the_unknown
+    - the_lich
+    - the_good_guy
+    - the_demogorgon
+  tier-5:
+    - the_wraith
+    - the_doctor
+    - the_cannibal
+    - the_dredge
+    - the_ghost_face
+    - the_pig
+    - the_shape
