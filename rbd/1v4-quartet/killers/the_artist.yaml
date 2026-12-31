@@ -1,0 +1,20 @@
+killer: the_artist
+notes:
+  en: "Killer win condition: 9 hook stages."
+  ja: キラー勝利条件：9フックステージ。
+maps:
+  whitelist:
+    - azarov_s_resting_place
+power_addons:
+  blacklist:
+    - garden_of_rot
+    - matias_baby_shoes
+killer_perks:
+  blacklist:
+    - overcharge
+    - surveillance
+survivor:
+  perks:
+    blacklist:
+      - no_mither
+      - saboteur

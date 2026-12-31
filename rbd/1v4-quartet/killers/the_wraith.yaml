@@ -1,0 +1,20 @@
+killer: the_wraith
+notes:
+  en: "Killer win condition: 9 hook stages."
+  ja: キラー勝利条件：9フックステージ。
+maps:
+  whitelist:
+    - dead_dawg_saloon
+power_addons:
+  ban_rarities:
+    - ultra_rare
+  blacklist:
+    - all_seeing_blood
+killer_perks:
+  blacklist:
+    - dragon_s_grip
+survivor:
+  perks:
+    blacklist:
+      - dance_with_me
+      - deja_vu

@@ -1,0 +1,18 @@
+killer: the_ghost_face
+notes:
+  en: "Killer win condition: 4 kills, 1 gen remaining."
+  ja: キラー勝利条件：4キル、発電機残数1。
+maps:
+  whitelist:
+    - treatment_theatre
+power_addons:
+  blacklist:
+    - drop_leg_knife_sheath_ghost_face
+    - olsen_s_address_book
+    - outdoor_security_camera
+killer_perks:
+  blacklist:
+    - hex_ruin
+    - keep_them_waiting
+    - monitor_and_abuse
+    - rapid_brutality

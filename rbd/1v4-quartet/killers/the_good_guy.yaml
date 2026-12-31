@@ -1,0 +1,38 @@
+killer: the_good_guy
+notes:
+  en: "Killer win condition: 8 hook stages."
+  ja: キラー勝利条件：8フックステージ。
+maps:
+  whitelist:
+    - dead_dawg_saloon
+power_addons:
+  blacklist:
+    - hard_hat
+    - mirror_shards
+    - rat_poison
+    - yardstick
+killer_perks:
+  blacklist:
+    - all_shaking_thunder
+    - dark_arrogance
+    - forced_hesitation
+    - hex_pentimento
+    - hex_wretched_fate
+    - keep_them_waiting
+    - make_your_choice
+    - merciless_storm
+    - mindbreaker
+    - rapid_brutality
+    - secret_project
+survivor:
+  perks:
+    blacklist:
+      - dance_with_me
+      - deception
+      - diversion
+      - mirrored_illusion
+      - parental_guidance
+      - potential_energy
+      - red_herring
+      - rookie_spirit
+      - small_game

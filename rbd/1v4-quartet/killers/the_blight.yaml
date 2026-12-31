@@ -1,0 +1,24 @@
+killer: the_blight
+notes:
+  en: "Killer win condition: 4 kills, 1 gen remaining."
+  ja: キラー勝利条件：4キル、発電機残数1。
+maps:
+  whitelist:
+    - suffocation_pit
+power_addons:
+  whitelist:
+    - blighted_crow
+    - blighted_rat
+killer_perks:
+  blacklist:
+    - infectious_fright
+    - mindbreaker
+survivor:
+  perks:
+    blacklist:
+      - counterforce
+      - distortion
+      - flashbang
+  items:
+    blacklist:
+      - chinese_firecracker

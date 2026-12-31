@@ -1,0 +1,44 @@
+killer: the_spirit
+notes:
+  en: "Killer win condition: 11 hook stages."
+  ja: キラー勝利条件：11フックステージ。
+maps:
+  whitelist:
+    - wrecker_s_yard
+power_addons:
+  whitelist:
+    - gifted_bamboo_comb
+    - juniper_bonsai
+    - kaiun_talisman
+    - katana_tsuba
+    - kintsugi_teacup
+    - mother_s_glasses
+    - muddy_sports_day_cap
+    - origami_crane
+    - rin_s_broken_watch
+    - rusty_flute
+    - senko_hanabi
+    - shiawase_amulet
+    - uchiwa
+    - white_hair_ribbon
+    - zori
+killer_perks:
+  blacklist:
+    - bamboozle
+    - brutal_strength
+    - hex_crowd_control
+    - hysteria
+survivor:
+  perks:
+    blacklist:
+      - better_than_new
+      - bite_the_bullet
+      - champion_of_light
+      - clean_break
+      - counterforce
+      - detective_s_hunch
+      - empathic_connection
+      - iron_will
+      - lucky_star
+      - no_mither
+      - quick_and_quiet

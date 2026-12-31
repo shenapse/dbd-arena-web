@@ -1,0 +1,20 @@
+killer: the_dredge
+notes:
+  en: "Killer win condition: 11 hook stages."
+  ja: キラー勝利条件：11フックステージ。
+maps:
+  whitelist:
+    - midwich_elementary_school
+power_addons:
+  ban_rarities:
+    - ultra_rare
+  blacklist:
+    - field_recorder
+    - lavalier_microphone
+    - worry_stone
+killer_perks:
+  blacklist:
+    - blood_echo
+    - monitor_and_abuse
+    - no_holds_barred
+    - superior_anatomy

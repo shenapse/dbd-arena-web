@@ -1,0 +1,28 @@
+killer: the_slasher
+notes:
+  en: "Killer win condition: 9 hook stages."
+  ja: キラー勝利条件：9フックステージ。
+maps:
+  whitelist:
+    - wrecker_s_yard
+power_addons:
+  whitelist:
+    - bent_wheel
+    - bloody_smile
+    - dirty_money
+    - eye_goop
+    - garden_claw
+    - imprinted_aluminum
+    - knitting_needle
+    - mirror_shards_slasher
+    - missing_corkscrew
+    - orderly_s_shoe
+    - toxic_waste
+survivor:
+  perks:
+    blacklist:
+      - dead_hard
+      - desperate_measures
+      - leader
+      - no_mither
+      - sprint_burst

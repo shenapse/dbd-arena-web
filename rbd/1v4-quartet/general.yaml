@@ -1,0 +1,199 @@
+# Rules for every match. The perk whitelists hold every perk that is allowed against at least one
+# killer. Tier and killer files narrow them; a perk missing here is banned everywhere.
+
+notes:
+  en: |-
+    The killer must keep a stable ping below 60 ms.
+    Each survivor must pick a different character. Ada Wong is banned.
+    Anti-facecamp must be turned off in the match settings. Survivors must not self-unhook, except with Deliverance.
+    Survivors must not complete a hook sabotage or open a chest.
+    A dead survivor always counts as 3 hook stages. A survivor who escapes through the hatch before all generators are completed counts as killed.
+  ja: |-
+    キラーのPingは60 ms未満で安定している必要があります。
+    サバイバーは全員が異なるキャラクターを選びます。エイダ・ウォンは使用禁止です。
+    マッチ設定でAFC（アンチフェイスキャンプ）を無効にします。サバイバーは「解放」を使う場合を除き、自力脱出を試みてはいけません。
+    サバイバーはフックの破壊工作を完了したり、チェストを開けたりしてはいけません。
+    死亡したサバイバーは常に3フックステージとして数えます。すべての発電機が完了する前にハッチから脱出したサバイバーは、死亡扱いになります。
+team_constraints:
+  max_perk_repetition: 1
+  item_type_caps:
+    med_kit: 1
+    flashlight: 1
+    firecracker: 1
+    toolbox: 0
+    key: 0
+    map: 0
+survivor:
+  perks:
+    whitelist:
+      - adrenaline
+      - aftercare
+      - any_means_necessary
+      - bada_bada_boom
+      - balanced_landing
+      - better_than_new
+      - bite_the_bullet
+      - blood_pact
+      - boil_over
+      - bond
+      - botany_knowledge
+      - calm_spirit
+      - champion_of_light
+      - chemical_trap
+      - clean_break
+      - corrective_action
+      - counterforce
+      - cut_loose
+      - dance_with_me
+      - dead_hard
+      - deadline
+      - deception
+      - deja_vu
+      - deliverance
+      - desperate_measures
+      - detective_s_hunch
+      - distortion
+      - diversion
+      - do_no_harm
+      - empathic_connection
+      - empathy
+      - finesse
+      - five_moves_ahead
+      - fixated
+      - flashbang
+      - flow_state
+      - for_the_people
+      - friendly_competition
+      - head_on
+      - inner_strength
+      - iron_will
+      - leader
+      - light_footed
+      - lightweight
+      - lithe
+      - lucky_star
+      - made_for_this
+      - mettle_of_man
+      - mirrored_illusion
+      - no_mither
+      - no_one_left_behind
+      - open_handed
+      - overcome
+      - parental_guidance
+      - plot_twist
+      - potential_energy
+      - quick_and_quiet
+      - rapid_response
+      - red_herring
+      - repressed_alliance
+      - residual_manifest
+      - road_life
+      - rookie_spirit
+      - saboteur
+      - second_wind
+      - self_care
+      - small_game
+      - smash_hit
+      - spine_chill
+      - sprint_burst
+      - teamwork_collective_stealth
+      - tenacity
+      - unbreakable
+      - urban_evasion
+      - visionary
+      - we_ll_make_it
+      - will_to_live
+      - windows_of_opportunity
+  items:
+    whitelist:
+      - chinese_firecracker
+      - ranger_med_kit
+      - sport_flashlight
+  item_addons:
+    whitelist:
+      - bandages
+      - gel_dressings
+      - battery
+      - leather_grip
+      - power_bulb
+      - wide_lens
+  offerings:
+    whitelist:
+      - vigo_s_shroud
+      - annotated_blueprint
+      - bloodied_blueprint
+    require:
+      - slug: vigo_s_shroud
+        count: 2
+      - annotated_blueprint
+      - bloodied_blueprint
+killer:
+  perks:
+    whitelist:
+      - agitation
+      - all_shaking_thunder
+      - bamboozle
+      - blood_echo
+      - brutal_strength
+      - call_of_brine
+      - corrupt_intervention
+      - coulrophobia
+      - cull_the_weak
+      - dark_arrogance
+      - deathbound
+      - discordance
+      - dominance
+      - dragon_s_grip
+      - eruption
+      - forced_hesitation
+      - forced_penance
+      - furtive_chase
+      - game_afoot
+      - genetic_limits
+      - grim_embrace
+      - hex_crowd_control
+      - hex_devour_hope
+      - hex_huntress_lullaby
+      - hex_pentimento
+      - hex_ruin
+      - hex_the_third_seal
+      - hex_undying
+      - hex_wretched_fate
+      - hysteria
+      - infectious_fright
+      - iron_grasp
+      - iron_maiden
+      - keep_them_waiting
+      - knock_out
+      - leverage
+      - machine_learning
+      - make_your_choice
+      - merciless_storm
+      - mindbreaker
+      - monitor_and_abuse
+      - no_holds_barred
+      - oppression
+      - overcharge
+      - pop_goes_the_weasel
+      - rapid_brutality
+      - ravenous
+      - scourge_hook_jagged_compass
+      - scourge_hook_monstrous_shrine
+      - scourge_hook_pain_resonance
+      - scourge_hook_weeping_wounds
+      - secret_project
+      - sloppy_butcher
+      - superior_anatomy
+      - surge
+      - surveillance
+      - thanatophobia
+      - thrilling_tremors
+      - tinkerer
+      - trail_of_torment
+      - turn_back_the_clock
+      - whispers
+  offerings:
+    whitelist:
+      - cut_coin
+    require:
+      - cut_coin

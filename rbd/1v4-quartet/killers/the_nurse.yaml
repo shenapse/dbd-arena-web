@@ -1,0 +1,29 @@
+killer: the_nurse
+notes:
+  en: "Killer win condition: 11 hook stages."
+  ja: キラー勝利条件：11フックステージ。
+maps:
+  whitelist:
+    - coal_tower_1
+power_addons:
+  ban_rarities:
+    - ultra_rare
+  blacklist:
+    - ataxic_respiration
+    - campbell_s_last_breath
+    - heavy_panting
+    - jenner_s_last_breath
+killer_perks:
+  blacklist:
+    - coulrophobia
+    - deathbound
+survivor:
+  perks:
+    blacklist:
+      - chemical_trap
+      - deja_vu
+      - finesse
+      - five_moves_ahead
+      - no_mither
+      - smash_hit
+      - windows_of_opportunity
