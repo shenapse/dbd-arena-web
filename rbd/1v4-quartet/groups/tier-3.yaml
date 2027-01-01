@@ -19,15 +19,15 @@ killer:
           - killer: the_oni
           - killer: the_clown
           - killer: the_mastermind
-      - dominance
+      # - dominance
       - slug: furtive_chase
         except:
           - killer: the_oni
           - killer: the_clown
           - killer: the_mastermind
-      - slug: genetic_limits
-        except:
-          - killer: the_artist
+      # - slug: genetic_limits
+      #   except:
+      #     - killer: the_artist
       - hex_devour_hope
       - slug: hex_huntress_lullaby
         except:

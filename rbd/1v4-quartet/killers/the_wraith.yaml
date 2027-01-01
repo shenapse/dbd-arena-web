@@ -12,7 +12,10 @@ power_addons:
     - all_seeing_blood
 killer_perks:
   blacklist:
+    - all_shaking_thunder
     - dragon_s_grip
+    - make_your_choice
+    - hex_wretched_fate
 survivor:
   perks:
     blacklist:
