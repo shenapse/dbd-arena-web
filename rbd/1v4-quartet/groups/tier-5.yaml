@@ -10,14 +10,7 @@ killer:
         except:
           - killer: the_doctor
           - killer: the_cannibal
-      - dark_arrogance
-      - discordance
       - dominance
-      - slug: forced_hesitation
-        except:
-          - killer: the_doctor
-          - killer: the_cannibal
-      - game_afoot
       - slug: genetic_limits
         except:
           - killer: the_dredge
@@ -34,8 +27,6 @@ killer:
         except:
           - killer: the_cannibal
       - iron_grasp
-      - iron_maiden
-      - knock_out
       - slug: make_your_choice
         except:
           - killer: the_shape
@@ -73,13 +64,7 @@ survivor:
       - slug: clean_break
         except:
           - killer: the_dredge
-      - slug: corrective_action
-        except:
-          - killer: the_wraith
-          - killer: the_doctor
       - dead_hard
-      - deadline
-      - deception
       - deliverance
       - desperate_measures
       - diversion
@@ -99,34 +84,18 @@ survivor:
         except:
           - killer: the_dredge
       - made_for_this
-      - mettle_of_man
-      - slug: mirrored_illusion
-        except:
-          - killer: the_dredge
-          - killer: the_ghost_face
       - no_one_left_behind
       - overcome
-      - slug: parental_guidance
-        except:
-          - killer: the_shape
       - plot_twist
       - slug: potential_energy
         except:
           - killer: the_dredge
-      - red_herring
       - road_life
-      - slug: rookie_spirit
-        except:
-          - killer: the_wraith
       - second_wind
       - self_care
-      - small_game
       - smash_hit
       - spine_chill
       - sprint_burst
-      - slug: teamwork_collective_stealth
-        except:
-          - killer: the_ghost_face
       - slug: tenacity
         except:
           - killer: the_dredge

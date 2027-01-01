@@ -5,82 +5,24 @@ group: tier-4
 killer:
   perks:
     blacklist:
-      - blood_echo
-      - coulrophobia
-      - slug: deathbound
-        except:
-          - killer: the_good_guy
-      - discordance
       - slug: dominance
         except:
           - killer: the_demogorgon
-      - slug: furtive_chase
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
-      - game_afoot
       - genetic_limits
       - slug: hex_devour_hope
         except:
           - killer: the_cenobite
           - killer: the_lich
-      - slug: hex_huntress_lullaby
-        except:
-          - killer: the_good_guy
-      - slug: hex_the_third_seal
-        except:
-          - killer: the_good_guy
-      - slug: hysteria
-        except:
-          - killer: the_good_guy
-      - slug: infectious_fright
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
-      - iron_grasp
-      - iron_maiden
-      - knock_out
-      - slug: leverage
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
-      - slug: machine_learning
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
-      - slug: monitor_and_abuse
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
-      - slug: no_holds_barred
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
-      - slug: scourge_hook_jagged_compass
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
       - slug: scourge_hook_monstrous_shrine
         except:
           - killer: the_cenobite
           - killer: the_lich
-      - slug: superior_anatomy
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
-      - slug: surveillance
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
-      - whispers
 survivor:
   perks:
     blacklist:
       - adrenaline
       - balanced_landing
-      - slug: better_than_new
-        except:
-          - killer: the_lich
+      - better_than_new
       - botany_knowledge
       - champion_of_light
       - slug: chemical_trap
@@ -91,23 +33,13 @@ survivor:
         except:
           - killer: the_lich
       - dead_hard
-      - deadline
       - deja_vu
       - deliverance
       - desperate_measures
-      - slug: distortion
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
       - do_no_harm
       - slug: empathic_connection
         except:
-          - killer: the_cenobite
           - killer: the_lich
-      - slug: empathy
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
       - slug: finesse
         except:
           - killer: the_demogorgon
@@ -124,13 +56,9 @@ survivor:
           - killer: the_good_guy
           - killer: the_demogorgon
       - made_for_this
-      - slug: mettle_of_man
-        except:
-          - killer: the_lich
       - no_one_left_behind
       - overcome
       - plot_twist
-      - residual_manifest
       - road_life
       - second_wind
       - self_care
@@ -138,7 +66,6 @@ survivor:
         except:
           - killer: the_unknown
       - sprint_burst
-      - teamwork_collective_stealth
       - slug: tenacity
         except:
           - killer: the_good_guy

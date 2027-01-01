@@ -5,26 +5,11 @@ group: tier-2
 killer:
   perks:
     blacklist:
-      - slug: agitation
-        except:
-          - killer: the_spirit
-          - killer: the_slasher
       - all_shaking_thunder
-      - slug: blood_echo
-        except:
-          - killer: the_hillbilly
-          - killer: the_ghoul
-      - dark_arrogance
-      - discordance
       - dominance
       - slug: dragon_s_grip
         except:
           - killer: the_ghoul
-      - forced_hesitation
-      - slug: forced_penance
-        except:
-          - killer: the_ghoul
-      - game_afoot
       - genetic_limits
       - grim_embrace
       - hex_devour_hope
@@ -41,11 +26,6 @@ killer:
         except:
           - killer: the_ghoul
       - iron_grasp
-      - iron_maiden
-      - slug: keep_them_waiting
-        except:
-          - killer: the_slasher
-      - knock_out
       - slug: machine_learning
         except:
           - killer: the_ghoul
@@ -58,9 +38,6 @@ killer:
       - slug: mindbreaker
         except:
           - killer: the_slasher
-      - slug: monitor_and_abuse
-        except:
-          - killer: the_slasher
       - slug: no_holds_barred
         except:
           - killer: the_hillbilly
@@ -70,7 +47,6 @@ killer:
           - killer: the_slasher
       - scourge_hook_monstrous_shrine
       - secret_project
-      - superior_anatomy
       - whispers
 survivor:
   perks:
@@ -83,71 +59,32 @@ survivor:
         except:
           - killer: the_hillbilly
           - killer: the_spirit
-      - slug: calm_spirit
-        except:
-          - killer: the_ghoul
-          - killer: the_slasher
-      - corrective_action
-      - cut_loose
-      - dance_with_me
-      - deadline
-      - deception
       - deja_vu
       - slug: deliverance
         except:
           - killer: the_hillbilly
-      - slug: distortion
-        except:
-          - killer: the_ghoul
       - slug: do_no_harm
         except:
           - killer: the_hillbilly
           - killer: the_spirit
-      - slug: empathy
-        except:
-          - killer: the_dark_lord
-      - slug: light_footed
-        except:
-          - killer: the_ghoul
-          - killer: the_slasher
       - slug: made_for_this
         except:
           - killer: the_hillbilly
           - killer: the_spirit
-      - slug: mettle_of_man
-        except:
-          - killer: the_slasher
-      - mirrored_illusion
-      - no_one_left_behind
-      - slug: open_handed
-        except:
-          - killer: the_dark_lord
-          - killer: the_ghoul
       - slug: overcome
         except:
           - killer: the_hillbilly
-      - parental_guidance
       - plot_twist
       - potential_energy
-      - red_herring
-      - slug: residual_manifest
-        except:
-          - killer: the_ghoul
       - road_life
-      - rookie_spirit
-      - slug: saboteur
-        except:
-          - killer: the_ghoul
       - slug: second_wind
         except:
           - killer: the_hillbilly
       - self_care
-      - small_game
       - slug: spine_chill
         except:
           - killer: the_hillbilly
           - killer: the_ghoul
-      - teamwork_collective_stealth
       - slug: unbreakable
         except:
           - killer: the_hillbilly

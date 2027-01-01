@@ -24,19 +24,13 @@ power_addons:
     - zori
 killer_perks:
   blacklist:
-    - bamboozle
-    - brutal_strength
     - hex_crowd_control
-    - hysteria
 survivor:
   perks:
     blacklist:
       - better_than_new
-      - bite_the_bullet
       - champion_of_light
       - clean_break
-      - counterforce
-      - detective_s_hunch
       - empathic_connection
       - iron_will
       - lucky_star

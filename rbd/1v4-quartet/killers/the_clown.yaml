@@ -12,17 +12,12 @@ power_addons:
     - cigar_box
 killer_perks:
   blacklist:
-    - make_your_choice
-    - merciless_storm
     - secret_project
 survivor:
   perks:
     blacklist:
       - balanced_landing
       - better_than_new
-      - corrective_action
-      - dance_with_me
-      - deception
       - iron_will
       - lithe
       - no_one_left_behind

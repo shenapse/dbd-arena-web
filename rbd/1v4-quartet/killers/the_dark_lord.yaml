@@ -24,14 +24,10 @@ power_addons:
     - winged_boots
 killer_perks:
   blacklist:
-    - furtive_chase
-    - hysteria
+    - agitation
 survivor:
   perks:
     blacklist:
-      - blood_pact
       - champion_of_light
       - dead_hard
-      - diversion
       - iron_will
-      - repressed_alliance

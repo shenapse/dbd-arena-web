@@ -14,29 +14,17 @@ killer:
           - killer: the_oni
           - killer: the_clown
           - killer: the_mastermind
-      - slug: dark_arrogance
-        except:
-          - killer: the_nightmare
       - slug: deathbound
         except:
           - killer: the_oni
           - killer: the_clown
           - killer: the_mastermind
-      - slug: discordance
-        except:
-          - killer: the_artist
       - dominance
-      - slug: forced_hesitation
-        except:
-          - killer: the_nightmare
       - slug: furtive_chase
         except:
           - killer: the_oni
           - killer: the_clown
           - killer: the_mastermind
-      - slug: game_afoot
-        except:
-          - killer: the_artist
       - slug: genetic_limits
         except:
           - killer: the_artist
@@ -66,12 +54,6 @@ killer:
       - slug: iron_grasp
         except:
           - killer: the_artist
-      - slug: iron_maiden
-        except:
-          - killer: the_artist
-      - slug: knock_out
-        except:
-          - killer: the_artist
       - slug: leverage
         except:
           - killer: the_oni
@@ -85,11 +67,6 @@ killer:
       - slug: mindbreaker
         except:
           - killer: the_artist
-      - slug: monitor_and_abuse
-        except:
-          - killer: the_oni
-          - killer: the_clown
-          - killer: the_mastermind
       - slug: scourge_hook_jagged_compass
         except:
           - killer: the_oni
@@ -98,11 +75,6 @@ killer:
       - slug: scourge_hook_monstrous_shrine
         except:
           - killer: the_nightmare
-      - slug: superior_anatomy
-        except:
-          - killer: the_oni
-          - killer: the_clown
-          - killer: the_mastermind
       - slug: whispers
         except:
           - killer: the_artist
@@ -116,17 +88,9 @@ survivor:
       - champion_of_light
       - clean_break
       - dead_hard
-      - slug: deadline
-        except:
-          - killer: the_artist
       - deja_vu
       - deliverance
       - desperate_measures
-      - slug: distortion
-        except:
-          - killer: the_oni
-          - killer: the_clown
-          - killer: the_mastermind
       - slug: diversion
         except:
           - killer: the_oni
@@ -144,37 +108,18 @@ survivor:
       - inner_strength
       - leader
       - made_for_this
-      - slug: mettle_of_man
-        except:
-          - killer: the_nightmare
-      - slug: mirrored_illusion
-        except:
-          - killer: the_nightmare
       - overcome
-      - slug: parental_guidance
-        except:
-          - killer: the_nightmare
       - plot_twist
       - slug: potential_energy
         except:
           - killer: the_nightmare
-      - red_herring
-      - slug: residual_manifest
-        except:
-          - killer: the_artist
-          - killer: the_oni
       - slug: road_life
         except:
           - killer: the_artist
-      - slug: rookie_spirit
-        except:
-          - killer: the_nightmare
       - second_wind
       - self_care
-      - small_game
       - spine_chill
       - sprint_burst
-      - teamwork_collective_stealth
       - unbreakable
       - we_ll_make_it
       - will_to_live

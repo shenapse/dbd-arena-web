@@ -13,6 +13,4 @@ power_addons:
 killer_perks:
   blacklist:
     - hex_ruin
-    - keep_them_waiting
-    - monitor_and_abuse
     - rapid_brutality

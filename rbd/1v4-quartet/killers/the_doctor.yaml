@@ -10,17 +10,12 @@ power_addons:
     - ultra_rare
 killer_perks:
   blacklist:
-    - blood_echo
     - hex_the_third_seal
     - overcharge
-    - superior_anatomy
 survivor:
   perks:
     blacklist:
-      - calm_spirit
-      - dance_with_me
       - deja_vu
-      - residual_manifest
   items:
     blacklist:
       - chinese_firecracker

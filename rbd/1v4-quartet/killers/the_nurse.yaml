@@ -13,6 +13,8 @@ power_addons:
     - campbell_s_last_breath
     - heavy_panting
     - jenner_s_last_breath
-killer_perks: {}
+killer_perks:
+  blacklist:
+    - infectious_fright
 survivor:
   perks: {}

@@ -9,12 +9,6 @@ power_addons:
   blacklist:
     - garden_of_rot
     - matias_baby_shoes
-killer_perks:
-  blacklist:
-    - overcharge
-    - surveillance
+killer_perks: {}
 survivor:
-  perks:
-    blacklist:
-      - no_mither
-      - saboteur
+  perks: {}

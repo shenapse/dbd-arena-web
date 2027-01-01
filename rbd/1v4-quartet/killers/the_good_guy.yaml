@@ -14,25 +14,12 @@ power_addons:
 killer_perks:
   blacklist:
     - all_shaking_thunder
-    - dark_arrogance
-    - forced_hesitation
     - hex_pentimento
     - hex_wretched_fate
-    - keep_them_waiting
     - make_your_choice
-    - merciless_storm
     - mindbreaker
-    - rapid_brutality
     - secret_project
 survivor:
   perks:
     blacklist:
-      - dance_with_me
-      - deception
-      - diversion
-      - mirrored_illusion
-      - parental_guidance
       - potential_energy
-      - red_herring
-      - rookie_spirit
-      - small_game

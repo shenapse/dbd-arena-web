@@ -28,7 +28,6 @@ survivor:
   perks:
     blacklist:
       - desperate_measures
-      - diversion
       - finesse
       - inner_strength
       - leader
