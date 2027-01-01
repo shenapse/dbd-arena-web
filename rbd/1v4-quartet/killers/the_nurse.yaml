@@ -17,4 +17,6 @@ killer_perks:
   blacklist:
     - infectious_fright
 survivor:
-  perks: {}
+  perks:
+    blacklist:
+      - deja_vu

@@ -11,3 +11,4 @@ power_addons:
 killer_perks:
   blacklist:
     - dragon_s_grip
+    - all_shaking_thunder
