@@ -272,6 +272,8 @@ test.describe('symmetric 1v1 pages', () => {
   });
 
   test('a killer the live index does not publish shows a fictional sample leaderboard, marked as such', async ({ page }) => {
+    // The sample's season has a fixed end date, so the test reads it from inside that season.
+    await page.clock.setFixedTime('2026-11-20T09:00:00Z');
     await page.goto(symmetricUmbrella);
     await page.locator('#cards .lb-card').filter({ hasText: 'The Blight' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Blight 1v1 Leaderboard');
