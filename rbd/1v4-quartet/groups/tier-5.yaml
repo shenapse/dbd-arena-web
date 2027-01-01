@@ -21,6 +21,7 @@ killer:
       - slug: merciless_storm
         except:
           - killer: the_dredge
+          - killer: the_cannibal
       - scourge_hook_monstrous_shrine
       - whispers
 survivor:
