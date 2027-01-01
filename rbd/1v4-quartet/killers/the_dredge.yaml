@@ -14,7 +14,4 @@ power_addons:
     - worry_stone
 killer_perks:
   blacklist:
-    - blood_echo
-    - monitor_and_abuse
     - no_holds_barred
-    - superior_anatomy

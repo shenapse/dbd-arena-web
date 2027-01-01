@@ -5,12 +5,10 @@ group: tier-4
 killer:
   perks:
     blacklist:
-      - blood_echo
       - coulrophobia
       - slug: deathbound
         except:
           - killer: the_good_guy
-      - discordance
       - slug: dominance
         except:
           - killer: the_demogorgon
@@ -18,7 +16,6 @@ killer:
         except:
           - killer: the_good_guy
           - killer: the_demogorgon
-      - game_afoot
       - genetic_limits
       - slug: hex_devour_hope
         except:
@@ -38,17 +35,11 @@ killer:
           - killer: the_good_guy
           - killer: the_demogorgon
       - iron_grasp
-      - iron_maiden
-      - knock_out
       - slug: leverage
         except:
           - killer: the_good_guy
           - killer: the_demogorgon
       - slug: machine_learning
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
-      - slug: monitor_and_abuse
         except:
           - killer: the_good_guy
           - killer: the_demogorgon
@@ -64,10 +55,6 @@ killer:
         except:
           - killer: the_cenobite
           - killer: the_lich
-      - slug: superior_anatomy
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
       - slug: surveillance
         except:
           - killer: the_good_guy
@@ -91,23 +78,14 @@ survivor:
         except:
           - killer: the_lich
       - dead_hard
-      - deadline
       - deja_vu
       - deliverance
       - desperate_measures
-      - slug: distortion
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
       - do_no_harm
       - slug: empathic_connection
         except:
           - killer: the_cenobite
           - killer: the_lich
-      - slug: empathy
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
       - slug: finesse
         except:
           - killer: the_demogorgon
@@ -124,13 +102,9 @@ survivor:
           - killer: the_good_guy
           - killer: the_demogorgon
       - made_for_this
-      - slug: mettle_of_man
-        except:
-          - killer: the_lich
       - no_one_left_behind
       - overcome
       - plot_twist
-      - residual_manifest
       - road_life
       - second_wind
       - self_care
@@ -138,7 +112,6 @@ survivor:
         except:
           - killer: the_unknown
       - sprint_burst
-      - teamwork_collective_stealth
       - slug: tenacity
         except:
           - killer: the_good_guy

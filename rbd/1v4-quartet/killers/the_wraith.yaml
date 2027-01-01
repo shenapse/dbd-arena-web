@@ -16,5 +16,4 @@ killer_perks:
 survivor:
   perks:
     blacklist:
-      - dance_with_me
       - deja_vu

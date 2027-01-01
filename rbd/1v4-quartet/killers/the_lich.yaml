@@ -15,9 +15,7 @@ power_addons:
 survivor:
   perks:
     blacklist:
-      - corrective_action
       - fixated
-      - saboteur
   items:
     blacklist:
       - chinese_firecracker

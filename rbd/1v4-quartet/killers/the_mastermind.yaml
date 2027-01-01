@@ -19,8 +19,6 @@ survivor:
     blacklist:
       - balanced_landing
       - better_than_new
-      - dance_with_me
-      - deception
       - lithe
   items:
     blacklist:

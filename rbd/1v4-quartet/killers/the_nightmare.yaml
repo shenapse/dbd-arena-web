@@ -8,11 +8,8 @@ maps:
 power_addons:
   blacklist:
     - z_block
-killer_perks:
-  blacklist:
-    - blood_echo
+killer_perks: {}
 survivor:
   perks:
     blacklist:
-      - corrective_action
       - no_one_left_behind

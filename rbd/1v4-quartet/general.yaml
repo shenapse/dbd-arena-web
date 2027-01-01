@@ -88,7 +88,6 @@ survivor:
       - saboteur
       - second_wind
       - self_care
-      - small_game
       - smash_hit
       - spine_chill
       - sprint_burst
@@ -160,7 +159,6 @@ killer:
       - iron_grasp
       - iron_maiden
       - keep_them_waiting
-      - knock_out
       - leverage
       - machine_learning
       - make_your_choice
