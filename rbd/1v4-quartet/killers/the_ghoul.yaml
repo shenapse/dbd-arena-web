@@ -23,6 +23,7 @@ power_addons:
     - the_black_goat_s_egg
 killer_perks:
   blacklist:
+    - agitation
     - hex_crowd_control
 survivor:
   perks:
