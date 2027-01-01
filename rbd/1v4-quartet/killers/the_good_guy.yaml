@@ -17,12 +17,9 @@ killer_perks:
     - hex_pentimento
     - hex_wretched_fate
     - make_your_choice
-    - merciless_storm
     - mindbreaker
-    - rapid_brutality
     - secret_project
 survivor:
   perks:
     blacklist:
-      - diversion
       - potential_energy

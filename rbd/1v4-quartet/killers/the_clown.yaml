@@ -12,8 +12,6 @@ power_addons:
     - cigar_box
 killer_perks:
   blacklist:
-    - make_your_choice
-    - merciless_storm
     - secret_project
 survivor:
   perks:

@@ -22,7 +22,9 @@ power_addons:
     - traveler_s_hat
     - white_wolf_medallion
     - winged_boots
-killer_perks: {}
+killer_perks:
+  blacklist:
+    - agitation
 survivor:
   perks:
     blacklist:

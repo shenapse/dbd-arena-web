@@ -10,11 +10,6 @@ power_addons:
     - ultra_rare
 killer_perks:
   blacklist:
-    - dragon_s_grip
-    - hex_crowd_control
-    - make_your_choice
-    - merciless_storm
-    - rapid_brutality
     - secret_project
 survivor:
   perks:

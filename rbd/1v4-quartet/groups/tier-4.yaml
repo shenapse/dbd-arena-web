@@ -5,69 +5,24 @@ group: tier-4
 killer:
   perks:
     blacklist:
-      - coulrophobia
-      - slug: deathbound
-        except:
-          - killer: the_good_guy
       - slug: dominance
         except:
-          - killer: the_demogorgon
-      - slug: furtive_chase
-        except:
-          - killer: the_good_guy
           - killer: the_demogorgon
       - genetic_limits
       - slug: hex_devour_hope
         except:
           - killer: the_cenobite
           - killer: the_lich
-      - slug: hex_huntress_lullaby
-        except:
-          - killer: the_good_guy
-      - slug: hex_the_third_seal
-        except:
-          - killer: the_good_guy
-      - slug: hysteria
-        except:
-          - killer: the_good_guy
-      - slug: infectious_fright
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
-      - iron_grasp
-      - slug: leverage
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
-      - slug: machine_learning
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
-      - slug: no_holds_barred
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
-      - slug: scourge_hook_jagged_compass
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
       - slug: scourge_hook_monstrous_shrine
         except:
           - killer: the_cenobite
           - killer: the_lich
-      - slug: surveillance
-        except:
-          - killer: the_good_guy
-          - killer: the_demogorgon
-      - whispers
 survivor:
   perks:
     blacklist:
       - adrenaline
       - balanced_landing
-      - slug: better_than_new
-        except:
-          - killer: the_lich
+      - better_than_new
       - botany_knowledge
       - champion_of_light
       - slug: chemical_trap
@@ -84,7 +39,6 @@ survivor:
       - do_no_harm
       - slug: empathic_connection
         except:
-          - killer: the_cenobite
           - killer: the_lich
       - slug: finesse
         except:

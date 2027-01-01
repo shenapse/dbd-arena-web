@@ -11,8 +11,6 @@ power_addons:
 killer_perks:
   blacklist:
     - dragon_s_grip
-    - make_your_choice
-    - merciless_storm
     - secret_project
 survivor:
   perks:

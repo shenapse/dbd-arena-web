@@ -10,14 +10,9 @@ power_addons:
     - leprose_lichen
 killer_perks:
   blacklist:
-    - all_shaking_thunder
     - hex_pentimento
     - hex_wretched_fate
-    - merciless_storm
-    - mindbreaker
 survivor:
   perks:
     blacklist:
-      - bada_bada_boom
-      - diversion
       - potential_energy
