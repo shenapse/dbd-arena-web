@@ -11,11 +11,13 @@ power_addons:
 killer_perks:
   blacklist:
     - hex_the_third_seal
+    - hex_wretched_fate
     - overcharge
 survivor:
   perks:
     blacklist:
       - deja_vu
+      - calm_spirit
   items:
     blacklist:
       - chinese_firecracker

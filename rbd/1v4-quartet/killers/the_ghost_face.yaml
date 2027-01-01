@@ -14,3 +14,4 @@ killer_perks:
   blacklist:
     - hex_ruin
     - rapid_brutality
+    - keep_them_waiting

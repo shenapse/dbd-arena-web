@@ -5,15 +5,6 @@ group: tier-5
 killer:
   perks:
     blacklist:
-      - all_shaking_thunder
-      - slug: coulrophobia
-        except:
-          - killer: the_doctor
-          - killer: the_cannibal
-      - dominance
-      - slug: genetic_limits
-        except:
-          - killer: the_dredge
       - hex_devour_hope
       - slug: hex_pentimento
         except:
@@ -23,23 +14,11 @@ killer:
       - slug: hex_wretched_fate
         except:
           - killer: the_dredge
-      - slug: hysteria
-        except:
-          - killer: the_cannibal
       - iron_grasp
       - slug: make_your_choice
         except:
           - killer: the_shape
-      - slug: merciless_storm
-        except:
-          - killer: the_dredge
-      - mindbreaker
       - scourge_hook_monstrous_shrine
-      - slug: secret_project
-        except:
-          - killer: the_doctor
-          - killer: the_cannibal
-          - killer: the_pig
       - whispers
 survivor:
   perks:
@@ -52,9 +31,6 @@ survivor:
       - slug: balanced_landing
         except:
           - killer: the_shape
-      - slug: better_than_new
-        except:
-          - killer: the_pig
       - botany_knowledge
       - champion_of_light
       - slug: chemical_trap
@@ -67,7 +43,6 @@ survivor:
       - dead_hard
       - deliverance
       - desperate_measures
-      - diversion
       - do_no_harm
       - slug: empathic_connection
         except:

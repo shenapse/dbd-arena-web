@@ -137,14 +137,14 @@ killer:
       - dark_arrogance
       - deathbound
       - discordance
-      - dominance
+      # - dominance
       - dragon_s_grip
       - eruption
       - forced_hesitation
       - forced_penance
       - furtive_chase
       - game_afoot
-      - genetic_limits
+      # - genetic_limits
       - grim_embrace
       - hex_crowd_control
       - hex_devour_hope
