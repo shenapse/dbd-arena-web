@@ -18,6 +18,9 @@ killer:
       - slug: make_your_choice
         except:
           - killer: the_shape
+      - slug: merciless_storm
+        except:
+          - killer: the_dredge
       - scourge_hook_monstrous_shrine
       - whispers
 survivor:
