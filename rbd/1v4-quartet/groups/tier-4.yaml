@@ -5,9 +5,9 @@ group: tier-4
 killer:
   perks:
     blacklist:
-      - slug: dominance
-        except:
-          - killer: the_demogorgon
+      # - slug: dominance
+      #   except:
+      #     - killer: the_demogorgon
       - genetic_limits
       - slug: hex_devour_hope
         except:
