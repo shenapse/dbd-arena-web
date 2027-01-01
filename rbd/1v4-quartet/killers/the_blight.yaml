@@ -12,13 +12,9 @@ power_addons:
 killer_perks:
   blacklist:
     - infectious_fright
-    - mindbreaker
+    - brutal_strength
 survivor:
-  perks:
-    blacklist:
-      - counterforce
-      - distortion
-      - flashbang
+  perks: {}
   items:
     blacklist:
       - chinese_firecracker

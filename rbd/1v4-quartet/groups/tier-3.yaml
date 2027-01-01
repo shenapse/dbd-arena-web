@@ -90,9 +90,6 @@ killer:
           - killer: the_oni
           - killer: the_clown
           - killer: the_mastermind
-      - slug: ravenous
-        except:
-          - killer: the_artist
       - slug: scourge_hook_jagged_compass
         except:
           - killer: the_oni
@@ -115,9 +112,6 @@ survivor:
       - slug: adrenaline
         except:
           - killer: the_oni
-      - slug: boil_over
-        except:
-          - killer: the_artist
       - botany_knowledge
       - champion_of_light
       - clean_break
@@ -147,12 +141,8 @@ survivor:
       - slug: for_the_people
         except:
           - killer: the_artist
-      - friendly_competition
       - inner_strength
       - leader
-      - slug: lightweight
-        except:
-          - killer: the_artist
       - made_for_this
       - slug: mettle_of_man
         except:
@@ -166,9 +156,6 @@ survivor:
           - killer: the_nightmare
       - plot_twist
       - slug: potential_energy
-        except:
-          - killer: the_nightmare
-      - slug: rapid_response
         except:
           - killer: the_nightmare
       - red_herring
