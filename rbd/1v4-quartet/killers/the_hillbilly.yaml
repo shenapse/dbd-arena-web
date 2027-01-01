@@ -13,9 +13,5 @@ survivor:
   perks:
     blacklist:
       - better_than_new
-      - bite_the_bullet
       - clean_break
-      - counterforce
-      - detective_s_hunch
       - empathic_connection
-      - quick_and_quiet
