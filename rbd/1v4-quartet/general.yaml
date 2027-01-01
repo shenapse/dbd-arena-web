@@ -140,7 +140,7 @@ killer:
       # - dominance
       - dragon_s_grip
       - eruption
-      - forced_hesitation
+      # - forced_hesitation
       - forced_penance
       - furtive_chase
       - game_afoot

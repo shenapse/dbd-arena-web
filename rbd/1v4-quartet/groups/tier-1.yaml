@@ -9,7 +9,7 @@ killer:
       - discordance
       - dominance
       - dragon_s_grip
-      - forced_hesitation
+      # - forced_hesitation
       - genetic_limits
       - grim_embrace
       - hex_crowd_control
