@@ -10,13 +10,11 @@ power_addons:
     - light_chassis
 team_constraints:
   max_perks_per_survivor: 0
-killer_perks: 
+killer_perks:
   blacklist:
     - agitation
     - iron_grasp
 survivor:
-  perks:
-    whitelist: {}
   items:
     blacklist:
       - chinese_firecracker
