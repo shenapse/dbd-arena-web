@@ -56,7 +56,6 @@ killer:
         except:
           - killer: the_good_guy
           - killer: the_demogorgon
-      - ravenous
       - slug: scourge_hook_jagged_compass
         except:
           - killer: the_good_guy
@@ -82,7 +81,6 @@ survivor:
       - slug: better_than_new
         except:
           - killer: the_lich
-      - boil_over
       - botany_knowledge
       - champion_of_light
       - slug: chemical_trap
@@ -119,14 +117,8 @@ survivor:
           - killer: the_demogorgon
       - flow_state
       - for_the_people
-      - slug: friendly_competition
-        except:
-          - killer: the_lich
       - inner_strength
       - leader
-      - slug: lightweight
-        except:
-          - killer: the_lich
       - slug: lithe
         except:
           - killer: the_good_guy
@@ -138,9 +130,6 @@ survivor:
       - no_one_left_behind
       - overcome
       - plot_twist
-      - slug: rapid_response
-        except:
-          - killer: the_lich
       - residual_manifest
       - road_life
       - second_wind

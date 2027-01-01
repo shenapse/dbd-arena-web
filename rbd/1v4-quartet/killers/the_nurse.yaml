@@ -13,17 +13,6 @@ power_addons:
     - campbell_s_last_breath
     - heavy_panting
     - jenner_s_last_breath
-killer_perks:
-  blacklist:
-    - coulrophobia
-    - deathbound
+killer_perks: {}
 survivor:
-  perks:
-    blacklist:
-      - chemical_trap
-      - deja_vu
-      - finesse
-      - five_moves_ahead
-      - no_mither
-      - smash_hit
-      - windows_of_opportunity
+  perks: {}

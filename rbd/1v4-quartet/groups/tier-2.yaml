@@ -68,7 +68,6 @@ killer:
       - slug: rapid_brutality
         except:
           - killer: the_slasher
-      - ravenous
       - scourge_hook_monstrous_shrine
       - secret_project
       - superior_anatomy
@@ -80,10 +79,6 @@ survivor:
         except:
           - killer: the_ghoul
           - killer: the_slasher
-      - slug: boil_over
-        except:
-          - killer: the_hillbilly
-          - killer: the_spirit
       - slug: botany_knowledge
         except:
           - killer: the_hillbilly
@@ -111,12 +106,10 @@ survivor:
       - slug: empathy
         except:
           - killer: the_dark_lord
-      - friendly_competition
       - slug: light_footed
         except:
           - killer: the_ghoul
           - killer: the_slasher
-      - lightweight
       - slug: made_for_this
         except:
           - killer: the_hillbilly
@@ -136,7 +129,6 @@ survivor:
       - parental_guidance
       - plot_twist
       - potential_energy
-      - rapid_response
       - red_herring
       - slug: residual_manifest
         except:

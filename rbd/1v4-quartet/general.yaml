@@ -34,7 +34,6 @@ survivor:
       - better_than_new
       - bite_the_bullet
       - blood_pact
-      - boil_over
       - bond
       - botany_knowledge
       - calm_spirit
@@ -63,13 +62,11 @@ survivor:
       - flashbang
       - flow_state
       - for_the_people
-      - friendly_competition
       - head_on
       - inner_strength
       - iron_will
       - leader
       - light_footed
-      - lightweight
       - lithe
       - lucky_star
       - made_for_this
@@ -83,7 +80,6 @@ survivor:
       - plot_twist
       - potential_energy
       - quick_and_quiet
-      - rapid_response
       - red_herring
       - repressed_alliance
       - residual_manifest
@@ -176,7 +172,6 @@ killer:
       - overcharge
       - pop_goes_the_weasel
       - rapid_brutality
-      - ravenous
       - scourge_hook_jagged_compass
       - scourge_hook_monstrous_shrine
       - scourge_hook_pain_resonance

@@ -43,7 +43,6 @@ killer:
         except:
           - killer: the_dredge
       - mindbreaker
-      - ravenous
       - scourge_hook_monstrous_shrine
       - slug: secret_project
         except:
@@ -65,7 +64,6 @@ survivor:
       - slug: better_than_new
         except:
           - killer: the_pig
-      - boil_over
       - botany_knowledge
       - champion_of_light
       - slug: chemical_trap
@@ -95,10 +93,8 @@ survivor:
           - killer: the_dredge
       - flow_state
       - for_the_people
-      - friendly_competition
       - inner_strength
       - leader
-      - lightweight
       - slug: lithe
         except:
           - killer: the_dredge
@@ -117,7 +113,6 @@ survivor:
       - slug: potential_energy
         except:
           - killer: the_dredge
-      - rapid_response
       - red_herring
       - road_life
       - slug: rookie_spirit
