@@ -11,19 +11,32 @@ const ci = Boolean(process.env.CI);
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // Every test opens its own page and mocks its own routes, so tests within a
+  // file can run side by side too.
+  fullyParallel: true,
   forbidOnly: ci,
   retries: ci ? 1 : 0,
   reporter: ci ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${port}`,
-    trace: 'retain-on-failure',
+    // Recording slows every test down. CI retries a failure, so it records only
+    // that retry; local runs have no retry and record from the start.
+    trace: ci ? 'on-first-retry' : 'retain-on-failure',
   },
   projects: [
     {
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
+        launchOptions: {
+          executablePath: process.env.CHROMIUM_PATH || undefined,
+          // Each test has a fresh browser cache, so every page load would wait
+          // for Google Fonts. Fail those lookups at once: no test checks the
+          // typeface, and results should not depend on an outside service.
+          args: [
+            '--host-resolver-rules=MAP fonts.googleapis.com ~NOTFOUND, MAP fonts.gstatic.com ~NOTFOUND',
+          ],
+        },
       },
     },
   ],

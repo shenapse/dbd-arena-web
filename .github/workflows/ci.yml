@@ -25,6 +25,15 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Optimized images, the slowest part of a build. Restored after npm ci,
+      # which clears node_modules. File names carry the source and transform
+      # hashes; the lockfile in the key covers the encoder version. Only this
+      # directory: the content data store next to it is always rebuilt.
+      - uses: actions/cache@v5
+        with:
+          path: node_modules/.astro/assets
+          key: astro-images-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/assets/**', 'src/components/**', 'src/lib/**') }}
+          restore-keys: astro-images-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - run: npm run check
       - run: npm run check:i18n
       - run: npm run check:translations
@@ -43,7 +52,15 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # Same image cache as in the check job.
+      - uses: actions/cache@v5
+        with:
+          path: node_modules/.astro/assets
+          key: astro-images-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/assets/**', 'src/components/**', 'src/lib/**') }}
+          restore-keys: astro-images-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      # Tests run headless, so the headless shell is enough. Its system
+      # libraries are already part of the ubuntu-latest image.
+      - run: npx playwright install --only-shell chromium
       # Builds the site with the test fixture pages into dist-test/ and runs
       # tests/e2e/ against a preview server (see playwright.config.ts).
       - run: npm run test:e2e
