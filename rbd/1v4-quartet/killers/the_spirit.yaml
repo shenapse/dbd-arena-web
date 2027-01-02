@@ -1,7 +1,4 @@
 killer: the_spirit
-notes:
-  en: "Killer win condition: 11 hook stages."
-  ja: キラー勝利条件：11フックステージ。
 maps:
   whitelist:
     - wrecker_s_yard

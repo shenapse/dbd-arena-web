@@ -4,16 +4,8 @@
 notes:
   en: |-
     The killer must keep a stable ping below 60 ms.
-    Each survivor must pick a different character. Ada Wong is banned.
-    Anti-facecamp must be turned off in the match settings. Survivors must not self-unhook, except with Deliverance.
-    Survivors must not complete a hook sabotage or open a chest.
-    A dead survivor always counts as 3 hook stages. A survivor who escapes through the hatch before all generators are completed counts as killed.
   ja: |-
     キラーのPingは60 ms未満で安定している必要があります。
-    サバイバーは全員が異なるキャラクターを選びます。エイダ・ウォンは使用禁止です。
-    マッチ設定でAFC（アンチフェイスキャンプ）を無効にします。サバイバーは「解放」を使う場合を除き、自力脱出を試みてはいけません。
-    サバイバーはフックの破壊工作を完了したり、チェストを開けたりしてはいけません。
-    死亡したサバイバーは常に3フックステージとして数えます。すべての発電機が完了する前にハッチから脱出したサバイバーは、死亡扱いになります。
 team_constraints:
   max_perk_repetition: 1
   item_type_caps:
