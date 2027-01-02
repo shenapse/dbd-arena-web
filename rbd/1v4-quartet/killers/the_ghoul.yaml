@@ -1,7 +1,4 @@
 killer: the_ghoul
-notes:
-  en: "Killer win condition: 10 hook stages."
-  ja: キラー勝利条件：10フックステージ。
 maps:
   whitelist:
     - ormond_lake_mine

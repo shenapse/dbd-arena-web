@@ -1,7 +1,4 @@
 killer: the_dredge
-notes:
-  en: "Killer win condition: 11 hook stages."
-  ja: キラー勝利条件：11フックステージ。
 maps:
   whitelist:
     - midwich_elementary_school

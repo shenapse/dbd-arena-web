@@ -1,7 +1,4 @@
 killer: the_shape
-notes:
-  en: "Killer win condition: 9 hook stages."
-  ja: キラー勝利条件：9フックステージ。
 maps:
   whitelist:
     - hawkins_national_laboratory

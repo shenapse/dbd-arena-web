@@ -1,7 +1,4 @@
 killer: the_blight
-notes:
-  en: "Killer win condition: 4 kills, 1 gen remaining."
-  ja: キラー勝利条件：4キル、発電機残数1。
 maps:
   whitelist:
     - suffocation_pit

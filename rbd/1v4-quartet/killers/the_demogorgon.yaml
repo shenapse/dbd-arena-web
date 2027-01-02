@@ -1,7 +1,4 @@
 killer: the_demogorgon
-notes:
-  en: "Killer win condition: 8 hook stages."
-  ja: キラー勝利条件：8フックステージ。
 maps:
   whitelist:
     - dead_sands
