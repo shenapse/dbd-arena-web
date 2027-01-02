@@ -1,8 +1,8 @@
 schema_version: 3
 slug: dbd-arena-1v4-quartet
 name:
-  en: DBD Arena 1v4 Quartet
-  ja: DBD Arena 1v4 Quartet
+  en: 1v4 Quartet
+  ja: 1v4 Quartet
 catalog_version: 2026.9.30
 description:
   en: "Build rules for DBD Arena 1v4 Quartet Ranked: one killer against a coordinated team of four survivors."
